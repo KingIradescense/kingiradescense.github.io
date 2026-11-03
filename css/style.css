@@ -845,9 +845,25 @@ aside.glass {
 .bubbles {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* Content sits above the bubbles, but the gaps between panels let
+   clicks pass through so bubbles can be popped anywhere */
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+main {
+  pointer-events: none;
+}
+
+main > * {
+  pointer-events: auto;
 }
 
 .bubble {
