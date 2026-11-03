@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Résumé of Esther Bilenkin.">
+  <title>Résumé | Esther Bilenkin</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <nav class="nav glass">
+      <a href="index.html" class="logo">
+        <span class="logo-orb">EB</span>
+        <span class="logo-text">Esther Bilenkin</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+        <span class="sr-only">Menu</span>
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="resume.html" aria-current="page">Résumé</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-title glass">
+      <div>
+        <h1>Résumé</h1>
+        <p class="lead">Aspiring front-end web developer</p>
+      </div>
+      <button type="button" class="btn btn-glass print-btn">Print / Save as PDF</button>
+    </section>
+
+    <!-- Replace the placeholder text below with your own details. -->
+    <div class="resume-layout">
+      <section class="resume-panel glass">
+        <h2>Summary</h2>
+        <p>
+          Self-motivated learner building a foundation in front-end web
+          development through Codecademy. Comfortable writing semantic HTML,
+          styling with modern CSS, adding interactivity with JavaScript, and
+          managing projects with Git and GitHub.
+        </p>
+      </section>
+
+      <section class="resume-panel glass">
+        <h2>Skills</h2>
+        <ul class="skill-list">
+          <li><span class="skill-name">HTML</span><span class="meter" data-level="80"><span></span></span></li>
+          <li><span class="skill-name">CSS</span><span class="meter" data-level="70"><span></span></span></li>
+          <li><span class="skill-name">JavaScript</span><span class="meter" data-level="45"><span></span></span></li>
+          <li><span class="skill-name">Git &amp; GitHub</span><span class="meter" data-level="55"><span></span></span></li>
+          <li><span class="skill-name">Command line</span><span class="meter" data-level="50"><span></span></span></li>
+        </ul>
+      </section>
+
+      <section class="resume-panel glass wide">
+        <h2>Experience</h2>
+        <ol class="timeline">
+          <li>
+            <h3>Job Title</h3>
+            <p class="meta">Company Name · 2024 – Present</p>
+            <p>One or two sentences on what you did and what you achieved.</p>
+          </li>
+          <li>
+            <h3>Previous Job Title</h3>
+            <p class="meta">Company Name · 2022 – 2024</p>
+            <p>Highlight transferable skills like teamwork, problem solving and communication.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="resume-panel glass">
+        <h2>Education</h2>
+        <ol class="timeline">
+          <li>
+            <h3>School or Qualification</h3>
+            <p class="meta">Institution · Year</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="resume-panel glass">
+        <h2>Courses</h2>
+        <ul class="course-list">
+          <li>Codecademy: Full-Stack Engineer path <span class="badge">In progress</span></li>
+          <li>Codecademy: Learn HTML <span class="badge done">Complete</span></li>
+          <li>Codecademy: Learn CSS <span class="badge done">Complete</span></li>
+          <li>Codecademy: Learn Git &amp; GitHub <span class="badge done">Complete</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer glass">
+    <p>&copy; <span class="year">2026</span> Esther Bilenkin</p>
+    <ul class="footer-links">
+      <li><a href="https://github.com/KingIradescense">GitHub</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="clock" aria-label="Current time"></div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
