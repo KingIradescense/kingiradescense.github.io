@@ -901,8 +901,11 @@ main > * {
 }
 
 @keyframes pop {
+  from {
+    transform: var(--pos, none) scale(1);
+  }
   to {
-    transform: scale(1.6);
+    transform: var(--pos, none) scale(1.6);
     opacity: 0;
   }
 }

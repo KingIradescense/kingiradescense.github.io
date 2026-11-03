@@ -43,7 +43,10 @@ function makeBubble() {
   bubble.addEventListener('animationend', () => bubble.remove());
 
   // Pop it when clicked
+  // Pop it when clicked. We save where the bubble currently is first,
+  // because switching to the pop animation would otherwise reset it.
   bubble.addEventListener('click', () => {
+    bubble.style.setProperty('--pos', getComputedStyle(bubble).transform);
     bubble.classList.add('pop');
   });
 
