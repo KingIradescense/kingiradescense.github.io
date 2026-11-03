@@ -17,7 +17,27 @@ if (navToggle && navLinks) {
   });
 }
 
-// ---------- 2. Floating bubbles you can pop ----------
+// ---------- 2. Taskbar glow that follows the mouse ----------
+document.querySelectorAll('.nav-links a').forEach((link) => {
+  link.addEventListener('mousemove', (event) => {
+    const box = link.getBoundingClientRect();
+    link.style.setProperty('--x', `${event.clientX - box.left}px`);
+    link.style.setProperty('--y', `${event.clientY - box.top}px`);
+  });
+});
+
+// ---------- 3. Minimize buttons on the windows ----------
+document.querySelectorAll('.cap-min').forEach((button) => {
+  button.addEventListener('click', () => {
+    const win = button.closest('.window');
+    const minimized = win.classList.toggle('minimized');
+    button.setAttribute('aria-expanded', !minimized);
+    button.setAttribute('aria-label', button.getAttribute('aria-label')
+      .replace(minimized ? 'Minimize' : 'Restore', minimized ? 'Restore' : 'Minimize'));
+  });
+});
+
+// ---------- 4. Floating bubbles you can pop ----------
 const bubbleLayer = document.querySelector('.bubbles');
 const MAX_BUBBLES = 14;
 
@@ -30,7 +50,7 @@ function makeBubble() {
   if (document.hidden || bubbleLayer.children.length >= MAX_BUBBLES) return;
 
   const bubble = document.createElement('span');
-  const size = randomBetween(20, 90);
+  const size = randomBetween(20, 95);
 
   bubble.className = 'bubble';
   bubble.style.width = `${size}px`;
@@ -42,7 +62,6 @@ function makeBubble() {
   // Remove the bubble once it floats off the top of the screen
   bubble.addEventListener('animationend', () => bubble.remove());
 
-  // Pop it when clicked
   // Pop it when clicked. We save where the bubble currently is first,
   // because switching to the pop animation would otherwise reset it.
   bubble.addEventListener('click', () => {
@@ -60,31 +79,60 @@ if (bubbleLayer && !reduceMotion) {
   setInterval(makeBubble, 1400);
 }
 
-// ---------- 3. Project filter (home page) ----------
+// ---------- 5. Explorer: filter + search projects (home page) ----------
 const filterButtons = document.querySelectorAll('.filter-btn');
 const projectCards = document.querySelectorAll('.project-card');
+const searchBox = document.querySelector('.project-search');
+const crumb = document.querySelector('.crumb-current');
+const itemCount = document.querySelector('.item-count');
+const emptyMessage = document.querySelector('.empty-message');
+
+let currentFilter = 'all';
+
+function updateProjects() {
+  const query = searchBox ? searchBox.value.trim().toLowerCase() : '';
+  let visible = 0;
+
+  projectCards.forEach((card) => {
+    const categories = card.dataset.category.split(' ');
+    const inCategory = currentFilter === 'all' || categories.includes(currentFilter);
+    const matchesSearch = card.textContent.toLowerCase().includes(query);
+    const show = inCategory && matchesSearch;
+
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+
+  // Update the "status bar" and "address bar" like a file explorer
+  if (itemCount) itemCount.textContent = `${visible} item${visible === 1 ? '' : 's'}`;
+  if (emptyMessage) emptyMessage.hidden = visible > 0;
+}
 
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
-    const filter = button.dataset.filter;
+    currentFilter = button.dataset.filter;
 
     filterButtons.forEach((btn) => btn.classList.remove('active'));
     button.classList.add('active');
+    if (crumb) crumb.textContent = button.textContent;
 
-    projectCards.forEach((card) => {
-      const matches = filter === 'all' || card.dataset.category === filter;
-      card.classList.toggle('hidden', !matches);
-    });
+    updateProjects();
   });
 });
 
-// ---------- 4. Contact form validation ----------
+if (searchBox) {
+  searchBox.addEventListener('input', updateProjects);
+}
+
+// ---------- 6. Contact form validation ----------
 const form = document.querySelector('.contact-form');
 
 if (form) {
   const MAX_CHARS = 500;
+  const MY_EMAIL = 'bstar050502@gmail.com';
   const nameInput = form.querySelector('#name');
   const emailInput = form.querySelector('#email');
+  const subjectInput = form.querySelector('#subject');
   const messageInput = form.querySelector('#message');
   const charCount = form.querySelector('.char-count');
   const countSpan = form.querySelector('.count');
@@ -144,38 +192,26 @@ if (form) {
       return;
     }
 
+    // GitHub Pages can't send email, so open the visitor's own email
+    // app with everything filled in for them.
+    const subject = `${subjectInput.value} (from ${nameInput.value.trim()})`;
+    const body = `${messageInput.value.trim()}\n\n${nameInput.value.trim()}\n${emailInput.value.trim()}`;
+    window.location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     const firstName = nameInput.value.trim().split(' ')[0];
-    success.textContent = `Thanks, ${firstName}! Your message is ready to go. I'll get back to you soon.`;
+    success.textContent = `Thanks, ${firstName}! Your email app should open with the message ready to send. If it doesn't, write to me at ${MY_EMAIL}.`;
     success.hidden = false;
-    form.reset();
-    countSpan.textContent = '0';
   });
 }
 
-// ---------- 5. Animated skill meters (résumé) ----------
-const meters = document.querySelectorAll('.meter');
-
-meters.forEach((meter, index) => {
-  const level = `${meter.dataset.level}%`;
-  const fill = meter.querySelector('span');
-  meter.style.setProperty('--level', level); // used by the print styles
-  meter.setAttribute('role', 'img');
-  meter.setAttribute('aria-label', `${meter.dataset.level} out of 100`);
-
-  // Small staggered delay so the bars fill one after another
-  setTimeout(() => {
-    fill.style.width = level;
-  }, reduceMotion ? 0 : 300 + index * 150);
-});
-
-// ---------- 6. Print button (résumé) ----------
+// ---------- 7. Print button (résumé) ----------
 const printButton = document.querySelector('.print-btn');
 
 if (printButton) {
   printButton.addEventListener('click', () => window.print());
 }
 
-// ---------- 7. Footer clock & year ----------
+// ---------- 8. Footer clock & year ----------
 const clock = document.querySelector('.clock');
 const year = document.querySelector('.year');
 

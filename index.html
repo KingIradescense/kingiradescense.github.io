@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfolio of Esther Bilenkin — web projects built while learning to code.">
+  <meta name="description" content="Portfolio of Esther Bilenkin, entry-level software developer in Staten Island, NY.">
   <title>Esther Bilenkin | Portfolio</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -13,11 +13,9 @@
   <div class="bubbles" aria-hidden="true"></div>
 
   <header class="site-header">
-    <nav class="nav glass">
-      <a href="index.html" class="logo">
-        <span class="logo-orb">EB</span>
-        <span class="logo-text">Esther Bilenkin</span>
-      </a>
+    <nav class="taskbar">
+      <a href="index.html" class="start-orb" aria-label="Home"><span>EB</span></a>
+      <span class="brand">Esther Bilenkin</span>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
         <span class="sr-only">Menu</span>
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -31,120 +29,221 @@
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero glass">
-      <div class="avatar" aria-hidden="true"><span>EB</span></div>
-      <div class="hero-text">
-        <p class="eyebrow">Welcome to my corner of the web</p>
-        <h1>Hi, I'm <span class="highlight">Esther</span>.</h1>
-        <p class="lead">
-          I'm learning web development one project at a time. This is where
-          I keep everything I've built along the way.
-        </p>
-        <div class="hero-buttons">
-          <a href="#projects" class="btn btn-aqua">View my projects</a>
-          <a href="contact.html" class="btn btn-green">Say hello</a>
+    <!-- Hero: a "Welcome Center" window -->
+    <section class="window hero" aria-labelledby="hero-title">
+      <div class="titlebar">
+        <span class="title-icon" aria-hidden="true"></span>
+        <span class="window-title">Welcome Center</span>
+        <div class="caption-buttons">
+          <button class="cap cap-min" aria-label="Minimize Welcome Center" aria-expanded="true"></button>
+          <span class="cap cap-max" aria-hidden="true"></span>
+          <span class="cap cap-close" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="window-body hero-body">
+        <div class="avatar" aria-hidden="true"><span>EB</span></div>
+        <div class="hero-text">
+          <p class="eyebrow">Software developer · Staten Island, NY</p>
+          <h1 id="hero-title">Hi, I'm <span class="highlight">Esther</span>.</h1>
+          <p class="lead">
+            I build backend systems, mobile apps and data-driven tools. Right
+            now I'm sharpening my front-end skills one Codecademy project at a time.
+          </p>
+          <ul class="quick-facts">
+            <li>B.S. Computer Science, New York Institute of Technology (2024)</li>
+            <li>Concentration in Big Data Management &amp; Analysis</li>
+            <li>Java · Kotlin · JavaScript · Python · SQL</li>
+          </ul>
+          <div class="hero-buttons">
+            <a href="#projects" class="btn btn-aqua">View my projects</a>
+            <a href="contact.html" class="btn btn-green">Say hello</a>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- About -->
-    <section class="about glass" id="about">
-      <h2>About me</h2>
-      <p>
-        I'm a developer in training, working through Codecademy courses and
-        building small sites, games and tools as I go. I like clean, friendly
-        design, and I have a soft spot for the glossy, optimistic look of
-        mid-2000s tech.
-      </p>
-      <ul class="tag-list">
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-        <li>Git &amp; GitHub</li>
-        <li>Command line</li>
-      </ul>
+    <section class="window" aria-labelledby="about-title">
+      <div class="titlebar">
+        <span class="title-icon icon-user" aria-hidden="true"></span>
+        <h2 class="window-title" id="about-title">About Me</h2>
+        <div class="caption-buttons">
+          <button class="cap cap-min" aria-label="Minimize About Me" aria-expanded="true"></button>
+          <span class="cap cap-max" aria-hidden="true"></span>
+          <span class="cap cap-close" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="window-body">
+        <p>
+          I'm an entry-level software developer with a strong foundation in
+          backend development and data science. At NYIT I led collaborative
+          projects from first idea to final presentation, building Java-based
+          systems, Firebase-backed Android apps, and recommendation engines
+          that use NLP and the OpenAI API.
+        </p>
+        <p>
+          I enjoy solving real-world problems and explaining how things work.
+          This portfolio collects my projects, old and new.
+        </p>
+        <ul class="tag-list">
+          <li>Java</li>
+          <li>Kotlin</li>
+          <li>JavaScript</li>
+          <li>Python</li>
+          <li>SQL</li>
+          <li>HTML &amp; CSS</li>
+          <li>React Native</li>
+          <li>Firebase</li>
+          <li>Node.js</li>
+          <li>Git</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- Projects -->
-    <section class="projects" id="projects">
-      <div class="section-heading">
-        <h2>Projects</h2>
-        <div class="filters" role="group" aria-label="Filter projects">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="html-css">HTML &amp; CSS</button>
-          <button class="filter-btn" data-filter="javascript">JavaScript</button>
+    <!-- Projects: an "Explorer" window -->
+    <section class="window explorer" id="projects" aria-labelledby="projects-title">
+      <div class="titlebar">
+        <span class="title-icon icon-folder" aria-hidden="true"></span>
+        <h2 class="window-title" id="projects-title">Projects</h2>
+        <div class="caption-buttons">
+          <button class="cap cap-min" aria-label="Minimize Projects" aria-expanded="true"></button>
+          <span class="cap cap-max" aria-hidden="true"></span>
+          <span class="cap cap-close" aria-hidden="true"></span>
         </div>
       </div>
 
-      <!--
-        To add a project: copy one <article> block, change the text and links,
-        and set data-category to "html-css" or "javascript" (or add a new
-        category and a matching filter button above).
-      -->
-      <div class="project-grid">
-        <article class="project-card glass" data-category="html-css">
-          <div class="project-thumb thumb-sky" aria-hidden="true"></div>
-          <div class="project-body">
-            <h3>Tea Cozy</h3>
-            <p>A landing page for a tea shop, built with HTML and CSS.</p>
-            <ul class="tag-list small"><li>HTML</li><li>CSS</li></ul>
-            <div class="project-links">
-              <a href="#" class="btn btn-small btn-aqua">Live site</a>
-              <a href="#" class="btn btn-small btn-glass">Code</a>
-            </div>
-          </div>
-        </article>
+      <div class="addressbar">
+        <div class="address" aria-label="Current location">
+          <span class="folder-glyph" aria-hidden="true"></span>
+          <span>Esther</span><span class="sep" aria-hidden="true">›</span>
+          <span>Projects</span><span class="sep" aria-hidden="true">›</span>
+          <span class="crumb-current">All</span>
+        </div>
+        <label class="search">
+          <span class="sr-only">Search projects</span>
+          <input type="search" class="project-search" placeholder="Search Projects">
+        </label>
+      </div>
 
-        <article class="project-card glass" data-category="html-css">
-          <div class="project-thumb thumb-grass" aria-hidden="true"></div>
-          <div class="project-body">
-            <h3>Excursion</h3>
-            <p>A travel site practising Flexbox and responsive layouts.</p>
-            <ul class="tag-list small"><li>HTML</li><li>Flexbox</li></ul>
-            <div class="project-links">
-              <a href="#" class="btn btn-small btn-aqua">Live site</a>
-              <a href="#" class="btn btn-small btn-glass">Code</a>
-            </div>
-          </div>
-        </article>
+      <div class="window-body">
+        <div class="commandbar" role="group" aria-label="Filter projects">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="mobile">Mobile apps</button>
+          <button class="filter-btn" data-filter="ai">Data &amp; AI</button>
+          <button class="filter-btn" data-filter="systems">Systems</button>
+          <button class="filter-btn" data-filter="web">Web</button>
+        </div>
 
-        <article class="project-card glass" data-category="javascript">
-          <div class="project-thumb thumb-aqua" aria-hidden="true"></div>
-          <div class="project-body">
-            <h3>Mixed Messages</h3>
-            <p>A random message generator written in JavaScript.</p>
-            <ul class="tag-list small"><li>JavaScript</li><li>Node</li></ul>
-            <div class="project-links">
-              <a href="#" class="btn btn-small btn-aqua">Live site</a>
-              <a href="#" class="btn btn-small btn-glass">Code</a>
+        <!--
+          To add a project: copy one <article> block and change the text.
+          data-category can hold several categories separated by spaces.
+          TODO: point each GitHub button at that project's repository.
+        -->
+        <div class="project-grid">
+          <article class="project-card" data-category="mobile ai">
+            <div class="project-thumb thumb-gramalytics">
+              <span class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9.5 3 7.5 21M16.5 3l-2 18M4 8.5h17M3 15.5h17"/></svg>
+              </span>
             </div>
-          </div>
-        </article>
+            <div class="project-body">
+              <h3>Gramalytics</h3>
+              <p class="meta">Dec 2024 · Team project</p>
+              <p>JavaScript backend for a React Native app that uses the OpenAI API to analyze hashtag trends and suggest content strategy. I also scoped a TF-IDF recommendation system using cosine similarity.</p>
+              <ul class="tag-list small"><li>JavaScript</li><li>React Native</li><li>OpenAI</li><li>NLP</li></ul>
+              <div class="project-links">
+                <a href="https://github.com/KingIradescense" class="btn btn-small btn-aqua">GitHub</a>
+              </div>
+            </div>
+          </article>
 
-        <article class="project-card glass" data-category="javascript">
-          <div class="project-thumb thumb-sunset" aria-hidden="true"></div>
-          <div class="project-body">
-            <h3>This Portfolio</h3>
-            <p>The site you're on now, with HTML, CSS, JavaScript and GitHub Pages.</p>
-            <ul class="tag-list small"><li>HTML</li><li>CSS</li><li>JS</li></ul>
-            <div class="project-links">
-              <a href="#" class="btn btn-small btn-aqua">Live site</a>
-              <a href="#" class="btn btn-small btn-glass">Code</a>
+          <article class="project-card" data-category="mobile">
+            <div class="project-thumb thumb-carecircle">
+              <span class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-8.8-9.2C2.3 7.6 4.4 5 7.3 5c2 0 3.6 1.2 4.7 2.9C13.1 6.2 14.7 5 16.7 5c2.9 0 5 2.6 4.1 5.8C19.5 15.4 12 20 12 20z"/></svg>
+              </span>
             </div>
-          </div>
-        </article>
+            <div class="project-body">
+              <h3>CareCircle</h3>
+              <p class="meta">Dec 2024 · Team project</p>
+              <p>Backend for a parental monitoring Android app, with separate parent and child screens, Firebase Realtime Database syncing, server-side message flagging and user authentication.</p>
+              <ul class="tag-list small"><li>Kotlin</li><li>Android Studio</li><li>Firebase</li></ul>
+              <div class="project-links">
+                <a href="https://github.com/KingIradescense" class="btn btn-small btn-aqua">GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card" data-category="mobile ai">
+            <div class="project-thumb thumb-giftwise">
+              <span class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" rx="1"/><rect x="5" y="13" width="14" height="8" rx="1"/><path d="M12 9v12M12 9C10.5 5.5 6.5 5 6.8 7.6 7 9 10 9 12 9zm0 0c1.5-3.5 5.5-4 5.2-1.4C17 9 14 9 12 9z"/></svg>
+              </span>
+            </div>
+            <div class="project-body">
+              <h3>GiftWise</h3>
+              <p class="meta">Dec 2024 · Team project</p>
+              <p>Backend and data preprocessing for a holiday gift recommender. I scraped product data from major retailers with Selenium, then compared and ranked products using TF-IDF and cosine similarity.</p>
+              <ul class="tag-list small"><li>JavaScript</li><li>React Native</li><li>Selenium</li><li>TF-IDF</li></ul>
+              <div class="project-links">
+                <a href="https://github.com/KingIradescense" class="btn btn-small btn-aqua">GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card" data-category="systems">
+            <div class="project-thumb thumb-scheduler">
+              <span class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>
+              </span>
+            </div>
+            <div class="project-body">
+              <h3>CPU Round Robin–Priority Scheduler</h3>
+              <p class="meta">Nov 2023 · Solo project</p>
+              <p>A Java program that simulates CPU task scheduling using a priority-based Round Robin algorithm.</p>
+              <ul class="tag-list small"><li>Java</li><li>Operating Systems</li></ul>
+              <div class="project-links">
+                <a href="https://github.com/KingIradescense" class="btn btn-small btn-aqua">GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card" data-category="web">
+            <div class="project-thumb thumb-portfolio">
+              <span class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></svg>
+              </span>
+            </div>
+            <div class="project-body">
+              <h3>This Portfolio</h3>
+              <p class="meta">2026 · Codecademy project</p>
+              <p>The site you're on now. It's HTML, CSS and JavaScript with a Frutiger Aero look, version-controlled with Git and hosted on GitHub Pages.</p>
+              <ul class="tag-list small"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+              <div class="project-links">
+                <a href="https://github.com/KingIradescense" class="btn btn-small btn-aqua">GitHub</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="empty-message" hidden>No projects match your search.</p>
+
+        <div class="statusbar">
+          <span class="item-count">5 items</span>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer glass">
+  <footer class="site-footer taskbar">
     <p>&copy; <span class="year">2026</span> Esther Bilenkin</p>
-    <ul class="footer-links">
-      <li><a href="https://github.com/KingIradescense">GitHub</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
-    <div class="clock" aria-label="Current time"></div>
+    <div class="tray">
+      <ul class="footer-links">
+        <li><a href="https://github.com/KingIradescense">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/esther-bilenkin">LinkedIn</a></li>
+      </ul>
+      <div class="clock" aria-label="Current time"></div>
+    </div>
   </footer>
 
   <script src="js/script.js"></script>

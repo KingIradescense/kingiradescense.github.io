@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Résumé of Esther Bilenkin.">
+  <meta name="description" content="Résumé of Esther Bilenkin, entry-level software developer.">
   <title>Résumé | Esther Bilenkin</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -12,11 +12,9 @@
   <div class="bubbles" aria-hidden="true"></div>
 
   <header class="site-header">
-    <nav class="nav glass">
-      <a href="index.html" class="logo">
-        <span class="logo-orb">EB</span>
-        <span class="logo-text">Esther Bilenkin</span>
-      </a>
+    <nav class="taskbar">
+      <a href="index.html" class="start-orb" aria-label="Home"><span>EB</span></a>
+      <span class="brand">Esther Bilenkin</span>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
         <span class="sr-only">Menu</span>
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -30,82 +28,248 @@
   </header>
 
   <main>
-    <section class="page-title glass">
-      <div>
-        <h1>Résumé</h1>
-        <p class="lead">Aspiring front-end web developer</p>
+    <section class="window" aria-labelledby="resume-title">
+      <div class="titlebar">
+        <span class="title-icon icon-doc" aria-hidden="true"></span>
+        <span class="window-title">Résumé.doc</span>
+        <div class="caption-buttons">
+          <button class="cap cap-min" aria-label="Minimize résumé header" aria-expanded="true"></button>
+          <span class="cap cap-max" aria-hidden="true"></span>
+          <span class="cap cap-close" aria-hidden="true"></span>
+        </div>
       </div>
-      <button type="button" class="btn btn-glass print-btn">Print / Save as PDF</button>
+      <div class="window-body page-title">
+        <div>
+          <h1 id="resume-title">Esther Bilenkin</h1>
+          <p class="lead">Entry-Level Software Developer</p>
+          <ul class="contact-line">
+            <li>Staten Island, NY</li>
+            <li><a href="mailto:bstar050502@gmail.com">bstar050502@gmail.com</a></li>
+            <li><a href="https://www.linkedin.com/in/esther-bilenkin">LinkedIn</a></li>
+            <li><a href="https://github.com/KingIradescense">GitHub</a></li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-aqua print-btn">Print / Save as PDF</button>
+      </div>
     </section>
 
-    <!-- Replace the placeholder text below with your own details. -->
     <div class="resume-layout">
-      <section class="resume-panel glass">
-        <h2>Summary</h2>
-        <p>
-          Self-motivated learner building a foundation in front-end web
-          development through Codecademy. Comfortable writing semantic HTML,
-          styling with modern CSS, adding interactivity with JavaScript, and
-          managing projects with Git and GitHub.
-        </p>
+      <section class="window wide" aria-labelledby="summary-title">
+        <div class="titlebar">
+          <span class="title-icon icon-user" aria-hidden="true"></span>
+          <h2 class="window-title" id="summary-title">Professional Summary</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Professional Summary" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <p>
+            Entry-level <strong>software developer</strong> with a strong
+            foundation in <strong>backend development</strong> and
+            <strong>data science</strong>. Experienced in building scalable
+            Java-based systems and applying AI tools to analyze and present
+            complex data. Skilled in React Native, OpenAI and Python, with a
+            track record of leading collaborative academic projects from
+            beginning to end. An effective communicator with a passion for
+            solving real-world problems.
+          </p>
+        </div>
       </section>
 
-      <section class="resume-panel glass">
-        <h2>Skills</h2>
-        <ul class="skill-list">
-          <li><span class="skill-name">HTML</span><span class="meter" data-level="80"><span></span></span></li>
-          <li><span class="skill-name">CSS</span><span class="meter" data-level="70"><span></span></span></li>
-          <li><span class="skill-name">JavaScript</span><span class="meter" data-level="45"><span></span></span></li>
-          <li><span class="skill-name">Git &amp; GitHub</span><span class="meter" data-level="55"><span></span></span></li>
-          <li><span class="skill-name">Command line</span><span class="meter" data-level="50"><span></span></span></li>
-        </ul>
+      <section class="window" aria-labelledby="education-title">
+        <div class="titlebar">
+          <span class="title-icon icon-cap" aria-hidden="true"></span>
+          <h2 class="window-title" id="education-title">Education</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Education" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <ol class="timeline">
+            <li>
+              <h3>New York Institute of Technology</h3>
+              <p class="meta">Manhattan, NY · Graduated Dec 2024</p>
+              <p>Bachelor of Science in Computer Science<br>
+              Concentration in Big Data Management and Analysis</p>
+            </li>
+            <li>
+              <h3>Codecademy</h3>
+              <p class="meta">Online · In progress</p>
+              <p>Front-end web development coursework. This portfolio is one of the projects.</p>
+            </li>
+          </ol>
+        </div>
       </section>
 
-      <section class="resume-panel glass wide">
-        <h2>Experience</h2>
-        <ol class="timeline">
-          <li>
-            <h3>Job Title</h3>
-            <p class="meta">Company Name · 2024 – Present</p>
-            <p>One or two sentences on what you did and what you achieved.</p>
-          </li>
-          <li>
-            <h3>Previous Job Title</h3>
-            <p class="meta">Company Name · 2022 – 2024</p>
-            <p>Highlight transferable skills like teamwork, problem solving and communication.</p>
-          </li>
-        </ol>
+      <section class="window" aria-labelledby="skills-title">
+        <div class="titlebar">
+          <span class="title-icon icon-gear" aria-hidden="true"></span>
+          <h2 class="window-title" id="skills-title">Skills</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Skills" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <h3 class="group-label">Languages</h3>
+          <ul class="tag-list small">
+            <li>Java</li><li>Kotlin</li><li>JavaScript</li><li>Python</li><li>SQL</li><li>HTML/CSS</li>
+          </ul>
+          <h3 class="group-label">Operating systems</h3>
+          <ul class="tag-list small">
+            <li>Windows 10/11</li><li>Linux/Unix</li>
+          </ul>
+          <h3 class="group-label">Tools &amp; technologies</h3>
+          <ul class="tag-list small">
+            <li>VS Code</li><li>React Native</li><li>Firebase (NoSQL)</li><li>Jupyter Notebook</li>
+            <li>Apache Hadoop</li><li>Node.js</li><li>OpenAI</li><li>Android Studio</li>
+            <li>Git</li><li>Weka</li><li>Documentation</li>
+          </ul>
+        </div>
       </section>
 
-      <section class="resume-panel glass">
-        <h2>Education</h2>
-        <ol class="timeline">
-          <li>
-            <h3>School or Qualification</h3>
-            <p class="meta">Institution · Year</p>
-          </li>
-        </ol>
+      <section class="window wide" aria-labelledby="projects-title">
+        <div class="titlebar">
+          <span class="title-icon icon-folder" aria-hidden="true"></span>
+          <h2 class="window-title" id="projects-title">Projects</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Projects" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <ol class="timeline">
+            <li>
+              <h3>Gramalytics</h3>
+              <p class="meta">Dec 2024</p>
+              <p>Developed a JavaScript backend for a React Native mobile app integrating OpenAI's API for hashtag trend analysis and content strategy optimization. Scoped and drafted a TF-IDF-based NLP recommendation system using cosine similarity and keyword tokenization. The working prototype was delivered with mock data.</p>
+            </li>
+            <li>
+              <h3>CareCircle</h3>
+              <p class="meta">Dec 2024</p>
+              <p>Built the backend infrastructure for a parental monitoring app in Android Studio using Kotlin, including early role-based UI rendering for parent and child users. Integrated Firebase Realtime Database for secure data syncing, implemented server-side message flagging logic, and configured user authentication.</p>
+            </li>
+            <li>
+              <h3>GiftWise</h3>
+              <p class="meta">Dec 2024</p>
+              <p>Worked on the JavaScript preprocessing script and developed the backend for a holiday gift recommender system in React Native. Used Selenium to scrape product data from major retailers, applied TF-IDF and cosine similarity for product comparison, and implemented filtering, ranking and user-specific recommendations.</p>
+            </li>
+            <li>
+              <h3>CPU Round Robin–Priority First Scheduler</h3>
+              <p class="meta">Nov 2023</p>
+              <p>Built a Java program that simulates CPU task scheduling using a priority-based Round Robin scheduling algorithm.</p>
+            </li>
+          </ol>
+        </div>
       </section>
 
-      <section class="resume-panel glass">
-        <h2>Courses</h2>
-        <ul class="course-list">
-          <li>Codecademy: Full-Stack Engineer path <span class="badge">In progress</span></li>
-          <li>Codecademy: Learn HTML <span class="badge done">Complete</span></li>
-          <li>Codecademy: Learn CSS <span class="badge done">Complete</span></li>
-          <li>Codecademy: Learn Git &amp; GitHub <span class="badge done">Complete</span></li>
-        </ul>
+      <section class="window wide" aria-labelledby="experience-title">
+        <div class="titlebar">
+          <span class="title-icon icon-briefcase" aria-hidden="true"></span>
+          <h2 class="window-title" id="experience-title">Experience</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Experience" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <ol class="timeline">
+            <li>
+              <h3>Tech Manager</h3>
+              <p class="meta">New Dorp Baptist Church · Staten Island, NY · Feb 2023 – Aug 2023</p>
+              <ul class="bullets">
+                <li>Contributed to 2 new websites for New Dorp Baptist Church and New Dorp Christian Academy.</li>
+                <li>Performed basic IT assistance, building knowledge of file systems and computer and printer hardware.</li>
+                <li>Learned sound equipment and photography, and administered outreach and networking management.</li>
+              </ul>
+            </li>
+            <li>
+              <h3>Crew Member</h3>
+              <p class="meta">McDonald's · Staten Island, NY · Mar 2022 – Jun 2022</p>
+              <ul class="bullets">
+                <li>Handled many tasks at once under pressure: taking orders on a POS system, serving customers, packaging orders, restocking and preparing food and drink.</li>
+                <li>Collaborated with coworkers to complete orders quickly and accurately.</li>
+                <li>Resolved conflicts with customers and coworkers promptly and professionally.</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="window wide" aria-labelledby="presentations-title">
+        <div class="titlebar">
+          <span class="title-icon icon-screen" aria-hidden="true"></span>
+          <h2 class="window-title" id="presentations-title">Presentations</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Presentations" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <ul class="bullets">
+            <li><strong>Gramalytics</strong>, with D. Chandpara and F. Alam. New York Institute of Technology, Manhattan. December 11, 2024.</li>
+            <li><strong>GiftWise</strong>, with D. Forbes, T. Ramela and G. Singh. New York Institute of Technology, Manhattan. December 2, 2024.</li>
+            <li><strong>Alice in Wonderland</strong>. Presented at SOURCE, New York Institute of Technology, Manhattan. April 14, 2023.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="window wide" aria-labelledby="courses-title">
+        <div class="titlebar">
+          <span class="title-icon icon-book" aria-hidden="true"></span>
+          <h2 class="window-title" id="courses-title">Relevant Courses</h2>
+          <div class="caption-buttons">
+            <button class="cap cap-min" aria-label="Minimize Relevant Courses" aria-expanded="true"></button>
+            <span class="cap cap-max" aria-hidden="true"></span>
+            <span class="cap cap-close" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="window-body">
+          <ul class="course-list">
+            <li>Intro to Data Mining</li>
+            <li>Information Retrieval</li>
+            <li>Big Data Analytics</li>
+            <li>Data Structures</li>
+            <li>Linear Algebra</li>
+            <li>Theory of Computation</li>
+            <li>Intro to Robotics</li>
+            <li>Intro to Software Engineering</li>
+            <li>Design and Analysis of Algorithms</li>
+            <li>Programming Language Concepts</li>
+            <li>Elements of Discrete Structures</li>
+            <li>Operating System Security</li>
+            <li>Differential Equations for Engineers</li>
+            <li>Computer Aided Design I</li>
+            <li>Operating Systems</li>
+            <li>Computer Networks</li>
+            <li>Calculus III</li>
+            <li>Probability and Statistics</li>
+            <li>DC/AC Circuits</li>
+            <li>Electronic Circuits</li>
+            <li>Digital Systems Design</li>
+          </ul>
+        </div>
       </section>
     </div>
   </main>
 
-  <footer class="site-footer glass">
+  <footer class="site-footer taskbar">
     <p>&copy; <span class="year">2026</span> Esther Bilenkin</p>
-    <ul class="footer-links">
-      <li><a href="https://github.com/KingIradescense">GitHub</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
-    <div class="clock" aria-label="Current time"></div>
+    <div class="tray">
+      <ul class="footer-links">
+        <li><a href="https://github.com/KingIradescense">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/esther-bilenkin">LinkedIn</a></li>
+      </ul>
+      <div class="clock" aria-label="Current time"></div>
+    </div>
   </footer>
 
   <script src="js/script.js"></script>
