@@ -37,46 +37,184 @@ document.querySelectorAll('.cap-min').forEach((button) => {
   });
 });
 
-// ---------- 4. Floating bubbles you can pop ----------
+// ---------- 4. Bubbles and fish drifting across the sky ----------
 const bubbleLayer = document.querySelector('.bubbles');
-const MAX_BUBBLES = 14;
+const MAX_BUBBLES = 18;
+const MAX_FISH = 2;
 
 function randomBetween(min, max) {
   return Math.random() * (max - min) + min;
 }
 
-function makeBubble() {
-  // Don't pile up bubbles while the tab is in the background
-  if (document.hidden || bubbleLayer.children.length >= MAX_BUBBLES) return;
+function pick(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// Options let fish "breathe out" bubbles from their mouths
+function makeBubble({ x, y, size } = {}) {
+  if (document.hidden || bubbleLayer.querySelectorAll('.bubble').length >= MAX_BUBBLES) return;
 
   const bubble = document.createElement('span');
-  const size = randomBetween(20, 95);
+  const inner = document.createElement('span');
+  // Squaring the random number means small bubbles are more common
+  const bubbleSize = size || 10 + 100 * Math.random() ** 2;
+  const far = Math.random() < 0.3; // some bubbles sit "further away"
 
   bubble.className = 'bubble';
-  bubble.style.width = `${size}px`;
-  bubble.style.height = `${size}px`;
-  bubble.style.left = `${randomBetween(0, 100)}%`;
-  bubble.style.animationDuration = `${randomBetween(10, 20)}s`;
-  bubble.style.setProperty('--drift', `${randomBetween(-60, 60)}px`);
+  inner.className = 'bubble-inner';
+  bubble.appendChild(inner);
+
+  const props = {
+    '--size': `${bubbleSize}px`,
+    '--rise': `${randomBetween(11, 22) * (y ? y / window.innerHeight : 1) + 3}s`,
+    '--alpha': far ? randomBetween(0.45, 0.7) : randomBetween(0.8, 1),
+    '--blur': far ? `${randomBetween(1, 2.5)}px` : '0px',
+    '--hx': `${randomBetween(22, 40)}%`,
+    '--hy': `${randomBetween(16, 34)}%`,
+    '--rim': `${randomBetween(5, 14)}%`,
+    '--film': randomBetween(0.3, 0.75),
+    '--film-angle': `${randomBetween(0, 360)}deg`,
+    '--hue': `${randomBetween(-60, 60)}deg`,
+    '--swirl-time': `${randomBetween(6, 15)}s`,
+    '--swirl-dir': pick(['normal', 'reverse']),
+    '--sway-time': `${randomBetween(2.5, 6)}s`,
+    '--drift': `${randomBetween(8, 45)}px`,
+    '--wobble-time': `${randomBetween(1.4, 3.2)}s`,
+    '--sx': randomBetween(1.02, 1.08),
+    '--sy': randomBetween(0.93, 0.98),
+  };
+  Object.entries(props).forEach(([key, value]) => bubble.style.setProperty(key, value));
+
+  if (x !== undefined) {
+    bubble.style.left = `${x - bubbleSize / 2}px`;
+    bubble.style.top = `${y - bubbleSize / 2}px`;
+    bubble.style.bottom = 'auto';
+  } else {
+    bubble.style.left = `${randomBetween(0, 100)}%`;
+  }
 
   // Remove the bubble once it floats off the top of the screen
-  bubble.addEventListener('animationend', () => bubble.remove());
-
-  // Pop it when clicked. We save where the bubble currently is first,
-  // because switching to the pop animation would otherwise reset it.
-  bubble.addEventListener('click', () => {
-    bubble.style.setProperty('--pos', getComputedStyle(bubble).transform);
-    bubble.classList.add('pop');
+  bubble.addEventListener('animationend', (event) => {
+    if (event.animationName === 'rise') bubble.remove();
   });
 
+  bubble.addEventListener('click', () => popBubble(bubble, bubbleSize));
   bubbleLayer.appendChild(bubble);
 }
 
-if (bubbleLayer && !reduceMotion) {
-  for (let i = 0; i < 5; i++) {
-    setTimeout(makeBubble, i * 700);
+function popBubble(bubble, size) {
+  // Freeze the bubble where it is, then burst it into droplets
+  bubble.style.setProperty('--pos', getComputedStyle(bubble).transform);
+  bubble.classList.add('pop');
+
+  const count = Math.round(randomBetween(5, 9));
+  for (let i = 0; i < count; i++) {
+    const drop = document.createElement('span');
+    const angle = (i / count) * Math.PI * 2 + randomBetween(-0.3, 0.3);
+    const distance = size * randomBetween(0.6, 1.1);
+    drop.className = 'droplet';
+    drop.style.setProperty('--d', `${randomBetween(2, 5)}px`);
+    drop.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+    drop.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
+    bubble.appendChild(drop);
   }
-  setInterval(makeBubble, 1400);
+  setTimeout(() => bubble.remove(), 550);
+}
+
+// Real photos of a paradise fish and a dwarf gourami (see credits.html)
+const FISH_IMAGES = ['images/fish-paradise.webp', 'images/fish-gourami.webp'];
+
+function makeFish() {
+  if (document.hidden || bubbleLayer.querySelectorAll('.fish').length >= MAX_FISH) return;
+
+  const fish = document.createElement('div');
+  const img = document.createElement('img');
+  const depth = Math.random(); // 0 = far away, 1 = close up
+  const width = 70 + depth * 170;
+  const goingRight = Math.random() < 0.5;
+  const swimTime = 42 - depth * 18;
+
+  img.src = pick(FISH_IMAGES);
+  img.alt = '';
+  fish.className = goingRight ? 'fish right' : 'fish';
+  fish.appendChild(img);
+
+  const from = goingRight ? -width - 40 : window.innerWidth + 40;
+  const to = goingRight ? window.innerWidth + 40 : -width - 40;
+  const props = {
+    '--w': `${width}px`,
+    '--top': `${randomBetween(10, 65)}%`,
+    '--alpha': 0.55 + depth * 0.45,
+    '--blur': `${(1 - depth) * 2.2}px`,
+    '--hue': `${randomBetween(-14, 14)}deg`,
+    '--swim-time': `${swimTime}s`,
+    '--bob-time': `${randomBetween(2, 4)}s`,
+    '--bob': `${randomBetween(5, 14)}px`,
+    '--from': `${from}px`,
+    '--to': `${to}px`,
+  };
+  Object.entries(props).forEach(([key, value]) => fish.style.setProperty(key, value));
+
+  // Every so often, a little trail of bubbles from the fish's mouth
+  const breathe = setInterval(() => {
+    const box = fish.getBoundingClientRect();
+    if (box.right < 0 || box.left > window.innerWidth) return;
+    const mouthX = goingRight ? box.right - width * 0.04 : box.left + width * 0.04;
+    makeBubble({ x: mouthX, y: box.top + box.height * 0.4, size: randomBetween(5, 14) });
+  }, randomBetween(1200, 2600));
+
+  function removeFish() {
+    clearInterval(breathe);
+    fish.remove();
+  }
+
+  fish.addEventListener('animationend', (event) => {
+    if (event.animationName === 'swim') removeFish();
+  });
+
+  // Click a fish and it darts off, leaving a burst of bubbles behind
+  fish.addEventListener('click', () => {
+    const box = fish.getBoundingClientRect();
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => makeBubble({
+        x: box.left + box.width * randomBetween(0.3, 0.7),
+        y: box.top + box.height * randomBetween(0.2, 0.6),
+        size: randomBetween(6, 18),
+      }), i * 70);
+    }
+    fish.style.transform = getComputedStyle(fish).transform;
+    fish.style.animation = 'none';
+    fish.style.pointerEvents = 'none';
+    fish.style.transition = 'transform 1.1s cubic-bezier(0.5, 0, 0.9, 0.6)';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fish.style.transform = `translateX(${to}px)`;
+    }));
+    fish.addEventListener('transitionend', removeFish, { once: true });
+  });
+
+  bubbleLayer.appendChild(fish);
+}
+
+if (bubbleLayer && !reduceMotion) {
+  for (let i = 0; i < 6; i++) {
+    setTimeout(makeBubble, i * 600);
+  }
+  // Bubbles arrive at uneven intervals, sometimes in little clusters
+  (function scheduleBubble() {
+    makeBubble();
+    if (Math.random() < 0.25) {
+      setTimeout(() => makeBubble({ size: randomBetween(8, 22) }), 250);
+    }
+    setTimeout(scheduleBubble, randomBetween(700, 2200));
+  })();
+
+  setTimeout(makeFish, 2500);
+  (function scheduleFish() {
+    setTimeout(() => {
+      makeFish();
+      scheduleFish();
+    }, randomBetween(9000, 17000));
+  })();
 }
 
 // ---------- 5. Explorer: filter + search projects (home page) ----------
