@@ -834,12 +834,53 @@ function shutDown() {
     screen.innerHTML = '<p class="status"><span>It’s now safe to close this tab.</span><small>Click or press any key to start up again.</small></p>';
 
     const startUp = () => {
-      screen.remove();
-      startOrb?.focus();
+      screen.removeEventListener('click', startUp);
+      screen.removeEventListener('keydown', startUp);
+      bootUp(screen);
     };
-    screen.addEventListener('click', startUp, { once: true });
-    screen.addEventListener('keydown', startUp, { once: true });
+    screen.addEventListener('click', startUp);
+    screen.addEventListener('keydown', startUp);
   }, 2200);
+}
+
+// A fresh start: forget hidden windows on every page and tidy up
+function resetDesktop() {
+  try {
+    Object.keys(sessionStorage)
+      .filter((key) => key.startsWith('fa-hidden:'))
+      .forEach((key) => sessionStorage.removeItem(key));
+  } catch {
+    // Nothing stored, nothing to forget.
+  }
+  document.querySelectorAll('.window.maximized').forEach((win) => toggleMaximize(win));
+  document.querySelectorAll('.window[hidden]').forEach((win) => {
+    win.hidden = false;
+  });
+  taskButtons?.replaceChildren();
+  setPeekLocked(false);
+  window.scrollTo(0, 0);
+}
+
+// Black screen -> boot screen -> welcome screen -> desktop
+function bootUp(screen) {
+  resetDesktop();
+  screen.className = 'shutdown booting';
+  screen.innerHTML = `
+    <div class="boot">
+      <div class="boot-orb" aria-hidden="true"><span>EB</span></div>
+      <p class="boot-text">Starting up…</p>
+      <div class="boot-bar" aria-hidden="true"><span></span></div>
+    </div>`;
+
+  setTimeout(() => {
+    showWelcomeScreen({
+      fadeIn: true,
+      onShown: () => {
+        screen.remove();
+        startOrb?.focus({ preventScroll: true });
+      },
+    });
+  }, reduceMotion ? 600 : 2600);
 }
 
 // ---------- 11. Aero Peek: see the desktop through the windows ----------
@@ -1293,7 +1334,38 @@ if (!reduceMotion) {
 }
 
 // ---------- 18. Welcome screen (first page of each visit) ----------
-(function showWelcome() {
+function showWelcomeScreen({ fadeIn = false, onShown } = {}) {
+  const screen = document.createElement('div');
+  screen.className = fadeIn ? 'welcome-screen entering' : 'welcome-screen';
+  screen.setAttribute('role', 'status');
+  screen.innerHTML = `
+    <div class="welcome-center">
+      <div class="welcome-tile" aria-hidden="true"><span>EB</span></div>
+      <p class="welcome-name">Esther Bilenkin</p>
+      <p class="welcome-status"><span class="spinner" aria-hidden="true"></span>Welcome</p>
+    </div>`;
+  document.body.appendChild(screen);
+  playSound('chime');
+
+  // Fade in gently when coming from the boot screen
+  const fadeTime = fadeIn ? 500 : 0;
+  if (fadeIn) {
+    requestAnimationFrame(() => requestAnimationFrame(() => screen.classList.remove('entering')));
+  }
+  setTimeout(() => onShown?.(), fadeTime);
+
+  const finish = () => {
+    if (screen.classList.contains('leaving')) return;
+    screen.classList.add('leaving');
+    setTimeout(() => screen.remove(), 500);
+  };
+  screen.addEventListener('click', finish);
+  setTimeout(() => document.addEventListener('keydown', finish, { once: true }), fadeTime);
+  setTimeout(finish, fadeTime + (reduceMotion ? 700 : 1700));
+}
+
+// Show it on the first page of each visit
+(function welcomeOnFirstVisit() {
   const root = document.documentElement;
   if (!root.classList.contains('welcoming')) return;
   try {
@@ -1303,26 +1375,27 @@ if (!reduceMotion) {
     root.classList.remove('welcoming');
     return;
   }
-
-  const screen = document.createElement('div');
-  screen.className = 'welcome-screen';
-  screen.setAttribute('role', 'status');
-  screen.innerHTML = `
-    <div class="welcome-center">
-      <div class="welcome-tile" aria-hidden="true"><span>EB</span></div>
-      <p class="welcome-name">Esther Bilenkin</p>
-      <p class="welcome-status"><span class="spinner" aria-hidden="true"></span>Welcome</p>
-    </div>`;
-  document.body.appendChild(screen);
+  showWelcomeScreen();
   root.classList.remove('welcoming');
-  playSound('chime');
-
-  const finish = () => {
-    if (screen.classList.contains('leaving')) return;
-    screen.classList.add('leaving');
-    setTimeout(() => screen.remove(), 500);
-  };
-  screen.addEventListener('click', finish);
-  document.addEventListener('keydown', finish, { once: true });
-  setTimeout(finish, reduceMotion ? 700 : 1700);
 })();
+
+// ---------- 19. Links to other websites open in a new tab ----------
+// Pages on this site stay in the same tab (so it still feels like one
+// desktop); anything that leaves the site opens in a new tab.
+function isExternal(link) {
+  return /^https?:$/.test(link.protocol) && link.origin !== window.location.origin;
+}
+
+function markExternal(link) {
+  if (!isExternal(link)) return;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+}
+
+document.querySelectorAll('a[href]').forEach(markExternal);
+
+// Links added later (Start menu, Details view) are caught on click
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (link) markExternal(link);
+}, true);
