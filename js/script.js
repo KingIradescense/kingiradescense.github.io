@@ -1130,7 +1130,7 @@ if (projectGrid && viewButtons.length) {
 
 // ---------- 16. Balloon tips from the system tray ----------
 const TIPS = [
-  { title: 'Welcome to FA OS', text: 'Click the glowing orb in the top-left corner to open the Start menu.' },
+  { title: 'Getting around', text: 'Click the glowing orb in the top-left corner to open the Start menu.' },
   { title: 'Windows stay put', text: 'Minimize, maximize or close any window. Hidden windows wait for you on the taskbar.' },
   { title: 'Something fishy…', text: 'Click a fish to send it darting away, and keep an eye on the aquarium.' },
   { title: 'Feeling idle?', text: 'Leave the page alone for a couple of minutes and see what happens.' },
