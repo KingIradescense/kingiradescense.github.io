@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+<!-- Uses paths starting with "/" so it works at any depth on the live site. -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page not found | Esther Bilenkin</title>
-  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
   <!-- Cover the page until the welcome screen is ready (first visit only) -->
   <script>try{if(!sessionStorage.getItem("fa-welcomed"))document.documentElement.classList.add("welcoming")}catch(e){}</script>
 </head>
@@ -14,16 +15,16 @@
 
   <header class="site-header">
     <nav class="taskbar">
-      <a href="index.html" class="start-orb" aria-label="Home"><span>EB</span></a>
+      <a href="/" class="start-orb" aria-label="Home"><span>EB</span></a>
       <span class="brand">Esther Bilenkin</span>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
         <span class="sr-only">Menu</span>
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
       </button>
       <ul class="nav-links" id="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="resume.html">Résumé</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/resume.html">Résumé</a></li>
+        <li><a href="/contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
@@ -50,15 +51,15 @@
           </div>
         </div>
         <div class="dialog-actions">
-          <a href="contact.html" class="btn btn-small btn-green">Contact</a>
-          <a href="index.html" class="btn btn-small btn-aqua">Go home</a>
+          <a href="/contact.html" class="btn btn-small btn-green">Contact</a>
+          <a href="/" class="btn btn-small btn-aqua">Go home</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer taskbar">
-    <p>&copy; <span class="year">2026</span> Esther Bilenkin · <a href="credits.html">Credits</a></p>
+    <p>&copy; <span class="year">2026</span> Esther Bilenkin · <a href="/credits.html">Credits</a></p>
     <div class="tray">
       <ul class="footer-links">
         <li><a href="https://github.com/KingIradescense">GitHub</a></li>
@@ -68,6 +69,6 @@
     </div>
   </footer>
 
-  <script src="js/script.js"></script>
+  <script src="/js/script.js"></script>
 </body>
 </html>

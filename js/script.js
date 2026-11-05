@@ -6,6 +6,12 @@
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The site's top folder, worked out from where this script lives. Paths
+// built from it work on every page, including the 404 page, which GitHub
+// Pages can show at any depth (e.g. /some/missing/page).
+const SITE_ROOT = new URL('../', document.currentScript.src);
+const sitePath = (path) => new URL(path, SITE_ROOT).href;
+
 // ---------- 1. Mobile menu toggle ----------
 const navToggle = document.querySelector('.nav-toggle');
 const navLinks = document.querySelector('.nav-links');
@@ -240,20 +246,7 @@ function popBubble(bubble, size) {
 }
 
 // Real photos of a paradise fish and a dwarf gourami (see credits.html)
-const FISH_IMAGES = ['images/fish-paradise.webp', 'images/fish-gourami.webp'];
-
-// Fish that escape the aquarium swim in front of the windows
-let frontLayer = null;
-
-function getFrontLayer() {
-  if (!frontLayer) {
-    frontLayer = document.createElement('div');
-    frontLayer.className = 'fish-front';
-    frontLayer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(frontLayer);
-  }
-  return frontLayer;
-}
+const FISH_IMAGES = ['images/fish-paradise.webp', 'images/fish-gourami.webp'].map(sitePath);
 
 function fishCount() {
   return document.querySelectorAll('.fish').length;
@@ -266,7 +259,6 @@ function fishCount() {
 //   startX     where to start, in px (otherwise just off-screen)
 //   startWidth start small and grow (used for fish leaving the tank)
 //   src, hue   which photo and colour shift to use
-//   layer      which layer to add the fish to
 function makeFish(options = {}) {
   if (document.hidden || fishCount() >= MAX_FISH) return;
 
@@ -337,7 +329,8 @@ function makeFish(options = {}) {
     fish.addEventListener('transitionend', removeFish, { once: true });
   });
 
-  (options.layer || bubbleLayer).appendChild(fish);
+  // Always behind the windows, so fish never cover the page content
+  bubbleLayer.appendChild(fish);
 
   // Fish leaving the tank "swim towards you", growing to full size
   if (options.startWidth) {
@@ -468,7 +461,6 @@ function addTankFish(enterFromSide = false) {
           startX: box.right - w * 0.6,
           top: `${box.top + y}px`,
           startWidth: w,
-          layer: getFrontLayer(),
         });
         el.remove();
         // A new fish wanders in a little later
@@ -679,13 +671,13 @@ const START_PROGRAMS = [
 ];
 
 const START_PLACES = [
-  ['Home', 'index.html'],
-  ['Résumé', 'resume.html'],
-  ['Contact', 'contact.html'],
+  ['Home', sitePath('index.html')],
+  ['Résumé', sitePath('resume.html')],
+  ['Contact', sitePath('contact.html')],
   null, // separator
   ['GitHub', 'https://github.com/KingIradescense'],
   ['LinkedIn', 'https://www.linkedin.com/in/esther-bilenkin'],
-  ['Credits', 'credits.html'],
+  ['Credits', sitePath('credits.html')],
 ];
 
 const startOrb = document.querySelector('.start-orb');
@@ -712,7 +704,7 @@ function buildStartMenu() {
     <div class="start-programs">
       <p class="start-section-label">Projects</p>
       ${programs}
-      <a class="start-all" href="index.html#projects">
+      <a class="start-all" href="${sitePath('index.html#projects')}">
         <span class="start-icon thumb-portfolio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></span>
         <span><strong>All projects</strong><small>Open the Projects folder</small></span>
       </a>

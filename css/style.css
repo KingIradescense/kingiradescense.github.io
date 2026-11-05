@@ -2029,15 +2029,6 @@ body.peek .page-heading {
   }
 }
 
-/* Fish that escape the tank swim in front of the windows */
-.fish-front {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  pointer-events: none;
-}
-
 .fish {
   transition: width 1.6s ease-out;
 }
@@ -2871,7 +2862,6 @@ html.welcoming::before {
   .site-footer,
   .print-btn,
   .start-menu,
-  .fish-front,
   .aquarium,
   main > .window:first-child > .titlebar,
   .titlebar .title-icon,
