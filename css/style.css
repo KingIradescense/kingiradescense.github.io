@@ -633,7 +633,12 @@ button.cap:hover {
   color: #0b3566;
 }
 
+/* The gradient only paints inside the element's box, and the last
+   letter's curl pokes slightly past it. Padding widens the painted area;
+   the matching negative margin keeps the period where it was. */
 .highlight {
+  padding-right: 0.1em;
+  margin-right: -0.1em;
   background: linear-gradient(180deg, #2fb2f4 10%, #2f9c1f 95%);
   -webkit-background-clip: text;
   background-clip: text;
