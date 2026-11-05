@@ -2127,6 +2127,479 @@ body.peek .page-heading {
 }
 
 /* ==========================================================
+   More "FA OS": details view, system tray, balloon tips,
+   screensaver and welcome screen
+   ========================================================== */
+
+/* ---------- Explorer: view switcher + Details view ---------- */
+.commandbar {
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.filters,
+.view-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.view-btn {
+  padding: 0.3em 0.85em;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #1e395b;
+  background: transparent;
+  cursor: pointer;
+}
+
+.view-btn:hover {
+  border-color: var(--select-border);
+  background: linear-gradient(180deg, #fcfeff 0%, #e9f4fe 50%, #d6eafc 51%, #e6f3fe 100%);
+}
+
+.view-btn.active {
+  border-color: #5f8fc4;
+  background: linear-gradient(180deg, #dcedfc 0%, #c1defa 50%, #a9d0f6 51%, #c8e4fb 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 40, 90, 0.25);
+}
+
+.details-wrap {
+  overflow-x: auto;
+  padding: 10px 14px 16px;
+}
+
+.details-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.details-table th {
+  padding: 0;
+  text-align: left;
+  font-weight: 400;
+  border-bottom: 1px solid #d5dfea;
+}
+
+.details-table th + th {
+  border-left: 1px solid #e3e9f1;
+}
+
+.details-table th button,
+.details-table th span {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: #4c607a;
+  background: transparent;
+}
+
+.details-table th button {
+  cursor: pointer;
+}
+
+.details-table th button:hover {
+  background: linear-gradient(180deg, #f6fbff, #e3f0fc);
+}
+
+/* Little sort arrow, like Explorer's column headers */
+.details-table th[aria-sort="ascending"] button::after,
+.details-table th[aria-sort="descending"] button::after {
+  content: "";
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+  border: 4px solid transparent;
+}
+
+.details-table th[aria-sort="ascending"] button::after {
+  border-bottom-color: #6a86a8;
+  margin-top: -4px;
+}
+
+.details-table th[aria-sort="descending"] button::after {
+  border-top-color: #6a86a8;
+  margin-top: 4px;
+}
+
+.details-table td {
+  padding: 5px 10px;
+  vertical-align: middle;
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+}
+
+.details-table tbody tr:hover td {
+  border-color: var(--select-border);
+  background: linear-gradient(180deg, var(--select-top), var(--select-bottom));
+}
+
+.details-table tbody tr:hover td:first-child {
+  border-left: 1px solid var(--select-border);
+}
+
+.details-table tbody tr:hover td:last-child {
+  border-right: 1px solid var(--select-border);
+}
+
+.details-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  color: #0b3566;
+}
+
+.start-icon.mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.start-icon.mini::before {
+  border-radius: 5px 5px 40% 40% / 5px 5px 4px 4px;
+}
+
+.start-icon.mini svg {
+  width: 15px;
+  height: 15px;
+}
+
+.details-table td.muted {
+  color: var(--ink-soft);
+}
+
+.details-links {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* ---------- System tray on the top taskbar ---------- */
+.top-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.3);
+  align-self: stretch;
+}
+
+.tray-clock {
+  min-width: 62px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.tray-sound {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tray-sound:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0) 51%, rgba(255, 255, 255, 0.12));
+}
+
+.tray-sound svg {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+
+.tray-sound .waves {
+  fill: none;
+}
+
+.tray-sound .mute {
+  fill: none;
+  stroke: #ff8a7a;
+  stroke-width: 2;
+}
+
+.tray-sound[aria-pressed="true"] .mute,
+.tray-sound[aria-pressed="false"] .waves {
+  display: none;
+}
+
+/* The footer clock is only needed when the top tray is hidden */
+@media (min-width: 901px) {
+  .site-footer .clock {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .top-tray {
+    display: none;
+  }
+}
+
+/* ---------- Balloon tips ---------- */
+.balloon {
+  position: fixed;
+  z-index: 45;
+  width: min(320px, calc(100vw - 32px));
+  padding: 11px 34px 12px 14px;
+  border: 1px solid #6f7c8a;
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  background: linear-gradient(180deg, #ffffff, #e8eef6);
+  box-shadow: 0 8px 22px rgba(0, 30, 60, 0.35), inset 0 1px 0 #fff;
+  animation: fade-in 0.25s ease;
+}
+
+/* The pointer on the balloon */
+.balloon::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: 24px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-left: 1px solid #6f7c8a;
+  border-top: 1px solid #6f7c8a;
+  transform: rotate(45deg);
+}
+
+.balloon.tail-left::before {
+  left: 24px;
+  right: auto;
+}
+
+.balloon.no-tail::before {
+  display: none;
+}
+
+.balloon.leaving {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.balloon-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.balloon-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, serif;
+  color: #fff;
+  border: 1px solid rgba(0, 50, 110, 0.6);
+  background: radial-gradient(circle at 50% 25%, #bfeaff 0, #3a9ce8 50%, #0b5fb8 100%);
+}
+
+.balloon p {
+  margin: 0;
+}
+
+.balloon-close {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 1rem;
+  line-height: 1;
+  color: #4c5a6a;
+  background: transparent;
+  cursor: pointer;
+}
+
+.balloon-close:hover {
+  border-color: #c4533c;
+  color: #fff;
+  background: linear-gradient(180deg, #eab0a0, #c4442a);
+}
+
+/* ---------- Bubbles screensaver ---------- */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  cursor: none;
+  background: rgba(0, 15, 40, 0.12);
+  animation: fade-in 1.2s ease;
+}
+
+.screensaver.leaving {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ss-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+/* ---------- Welcome screen ---------- */
+html.welcoming::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(ellipse at 50% 45%, #2a7fd0, #06306e 75%);
+  /* safety net: never leave the page covered if something goes wrong */
+  animation: welcome-failsafe 0.3s 3s forwards;
+}
+
+@keyframes welcome-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 201;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 45%, #2a7fd0, #06306e 75%);
+  transition: opacity 0.5s ease;
+  cursor: default;
+}
+
+.welcome-screen::before,
+.welcome-screen::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+}
+
+.welcome-screen::before {
+  background: url("../images/hill-small.jpg") center / cover;
+  filter: blur(8px) saturate(1.3) brightness(0.8);
+  opacity: 0.55;
+}
+
+.welcome-screen::after {
+  background: url("../images/light.svg") center / cover;
+  mix-blend-mode: screen;
+}
+
+.welcome-screen.leaving {
+  opacity: 0;
+}
+
+.welcome-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.welcome-tile {
+  width: 132px;
+  height: 132px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(200, 225, 245, 0.5));
+  box-shadow: 0 10px 30px rgba(0, 20, 50, 0.5), inset 0 1px 0 #fff;
+}
+
+.welcome-tile span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  font-size: 2.6rem;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 40, 90, 0.7);
+  background:
+    radial-gradient(ellipse 72% 42% at 50% 20%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(circle at 50% 95%, #d7ff8f 0, #7fe34a 18%, #2fb6f4 52%, #0a4fa8 85%);
+}
+
+.welcome-name {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 400;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.welcome-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 300;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.welcome-screen .spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #8fe6ff;
+  animation: spin 0.9s linear infinite;
+}
+
+@media print {
+  .top-tray,
+  .balloon,
+  .screensaver,
+  .welcome-screen,
+  .view-toggle {
+    display: none !important;
+  }
+}
+
+/* ==========================================================
    Responsive design
    ========================================================== */
 

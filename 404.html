@@ -6,6 +6,8 @@
   <title>Page not found | Esther Bilenkin</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Cover the page until the welcome screen is ready (first visit only) -->
+  <script>try{if(!sessionStorage.getItem("fa-welcomed"))document.documentElement.classList.add("welcoming")}catch(e){}</script>
 </head>
 <body>
   <div class="bubbles" aria-hidden="true"></div>

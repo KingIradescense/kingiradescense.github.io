@@ -44,6 +44,26 @@ function windowTitle(win) {
   return win.querySelector('.window-title').textContent.trim();
 }
 
+// sessionStorage lasts until the tab is closed, so hidden windows stay
+// hidden while someone browses, but every new visit starts fresh.
+const HIDDEN_KEY = `fa-hidden:${location.pathname.replace(/index\.html$/, '')}`;
+
+function loadHidden() {
+  try {
+    return JSON.parse(sessionStorage.getItem(HIDDEN_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHidden(titles) {
+  try {
+    sessionStorage.setItem(HIDDEN_KEY, JSON.stringify(titles));
+  } catch {
+    // Storage can be unavailable (e.g. some private modes); that's fine.
+  }
+}
+
 function hideWindow(win, how) {
   if (win.classList.contains('maximized')) toggleMaximize(win);
 
@@ -51,16 +71,26 @@ function hideWindow(win, how) {
     ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.92)' }]
     : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-70px) scale(0.45)' }];
 
+  let done = false;
   const finish = () => {
+    if (done) return;
+    done = true;
     win.hidden = true;
     addTaskButton(win);
+    const title = windowTitle(win);
+    saveHidden([...loadHidden().filter((t) => t !== title), title]);
   };
 
-  if (reduceMotion) finish();
-  else win.animate(frames, { duration: 220, easing: 'ease-in' }).finished.then(finish);
+  if (reduceMotion) {
+    finish();
+  } else {
+    win.animate(frames, { duration: 220, easing: 'ease-in' }).finished.then(finish);
+    // Browsers pause animations in background tabs; don't wait forever
+    setTimeout(finish, 400);
+  }
 }
 
-function addTaskButton(win) {
+function addTaskButton(win, focus = true) {
   if (!taskButtons) return;
   const title = windowTitle(win);
   const button = document.createElement('button');
@@ -78,11 +108,12 @@ function addTaskButton(win) {
 
   button.addEventListener('click', () => {
     button.remove();
+    saveHidden(loadHidden().filter((t) => t !== title));
     restoreWindow(win);
   });
 
   taskButtons.appendChild(button);
-  button.focus({ preventScroll: true });
+  if (focus) button.focus({ preventScroll: true });
 }
 
 function restoreWindow(win) {
@@ -102,6 +133,15 @@ function toggleMaximize(win) {
   document.body.classList.toggle('has-max', isMax);
   win.querySelector('.cap-max')?.setAttribute('aria-label', `${isMax ? 'Restore' : 'Maximize'} ${windowTitle(win)}`);
 }
+
+// Put back any windows that were hidden earlier in this visit
+const hiddenEarlier = loadHidden();
+document.querySelectorAll('.window').forEach((win) => {
+  if (hiddenEarlier.includes(windowTitle(win))) {
+    win.hidden = true;
+    addTaskButton(win, false);
+  }
+});
 
 document.querySelectorAll('.window').forEach((win) => {
   win.querySelector('.cap-min')?.addEventListener('click', () => hideWindow(win, 'minimize'));
@@ -180,6 +220,7 @@ function makeBubble({ x, y, size } = {}) {
 }
 
 function popBubble(bubble, size) {
+  playSound('pop');
   // Freeze the bubble where it is, then burst it into droplets
   bubble.style.setProperty('--pos', getComputedStyle(bubble).transform);
   bubble.classList.add('pop');
@@ -473,6 +514,7 @@ function updateProjects() {
     const show = inCategory && matchesSearch;
 
     card.classList.toggle('hidden', !show);
+    if (card.detailsRow) card.detailsRow.hidden = !show;
     if (show) visible++;
   });
 
@@ -585,7 +627,6 @@ if (printButton) {
 }
 
 // ---------- 8. Footer clock & year ----------
-const clock = document.querySelector('.clock');
 const year = document.querySelector('.year');
 
 if (year) {
@@ -593,16 +634,17 @@ if (year) {
 }
 
 function updateClock() {
-  clock.textContent = new Date().toLocaleTimeString([], {
+  const time = new Date().toLocaleTimeString([], {
     hour: 'numeric',
     minute: '2-digit',
   });
+  document.querySelectorAll('.clock, .tray-clock').forEach((clock) => {
+    clock.textContent = time;
+  });
 }
 
-if (clock) {
-  updateClock();
-  setInterval(updateClock, 1000);
-}
+updateClock();
+setInterval(updateClock, 1000);
 
 // ---------- 9. Start menu ----------
 const START_PROGRAMS = [
@@ -732,6 +774,7 @@ function openStartMenu() {
   startMenu.hidden = false;
   positionStartMenu();
   startOrb.setAttribute('aria-expanded', 'true');
+  playSound('click');
 
   const search = startMenu.querySelector('.start-search input');
   search.value = '';
@@ -775,6 +818,7 @@ if (startOrb) {
 
 // ---------- 10. Shut down (just for fun) ----------
 function shutDown() {
+  playSound('shutdown');
   const screen = document.createElement('div');
   screen.className = 'shutdown';
   screen.setAttribute('role', 'dialog');
@@ -841,3 +885,444 @@ document.addEventListener('keydown', (event) => {
     setPeekLocked(false);
   }
 });
+
+// ---------- 13. System sounds (made in code, off by default) ----------
+// No audio files: each sound is a few short tones generated with the
+// Web Audio API. The visitor's choice is remembered in localStorage.
+const SOUND_KEY = 'fa-sound';
+let soundOn = false;
+let audioCtx = null;
+
+try {
+  soundOn = localStorage.getItem(SOUND_KEY) === 'on';
+} catch {
+  // Storage unavailable: sounds just stay off.
+}
+
+function getAudio() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function tone(ctx, { freq, type = 'sine', start = 0, dur = 0.3, gain = 0.12, slideTo }) {
+  const t = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const vol = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  vol.gain.setValueAtTime(0.0001, t);
+  vol.gain.exponentialRampToValueAtTime(gain, t + 0.015);
+  vol.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(vol).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+const SOUNDS = {
+  pop: (ctx) => tone(ctx, { freq: randomBetween(650, 1000), slideTo: 160, dur: 0.11, gain: 0.14 }),
+  click: (ctx) => tone(ctx, { freq: 1500, type: 'triangle', dur: 0.05, gain: 0.05 }),
+  notify: (ctx) => {
+    tone(ctx, { freq: 880, dur: 0.4, gain: 0.07 });
+    tone(ctx, { freq: 1318.5, start: 0.11, dur: 0.6, gain: 0.06 });
+  },
+  chime: (ctx) => {
+    [392, 523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      tone(ctx, { freq, start: i * 0.11, dur: 1.8 - i * 0.15, gain: 0.05 });
+    });
+    tone(ctx, { freq: 196, start: 0, dur: 2.2, gain: 0.04, type: 'triangle' });
+  },
+  shutdown: (ctx) => {
+    [1046.5, 783.99, 659.25, 523.25].forEach((freq, i) => {
+      tone(ctx, { freq, start: i * 0.14, dur: 1.2, gain: 0.05 });
+    });
+  },
+};
+
+function playSound(name) {
+  if (!soundOn) return;
+  const ctx = getAudio();
+  if (ctx) SOUNDS[name](ctx);
+}
+
+// ---------- 14. System tray on the top taskbar (sound + clock) ----------
+if (topTaskbar) {
+  const tray = document.createElement('div');
+  tray.className = 'top-tray';
+  tray.innerHTML = `
+    <button type="button" class="tray-sound" aria-pressed="${soundOn}" title="Sound">
+      <span class="sr-only">System sounds</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+        <path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+        <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/>
+      </svg>
+    </button>
+    <span class="tray-clock" aria-label="Current time"></span>`;
+  const peekStrip = topTaskbar.querySelector('.peek-strip');
+  topTaskbar.insertBefore(tray, peekStrip);
+  updateClock();
+
+  const soundButton = tray.querySelector('.tray-sound');
+  soundButton.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundButton.setAttribute('aria-pressed', soundOn);
+    try {
+      localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+    } catch {
+      // Not remembered, but still works for this page.
+    }
+    playSound('notify');
+  });
+}
+
+// ---------- 15. Explorer "Details" view (home page) ----------
+const projectGrid = document.querySelector('.project-grid');
+const viewButtons = document.querySelectorAll('.view-btn');
+
+if (projectGrid && viewButtons.length) {
+  const wrap = document.createElement('div');
+  wrap.className = 'details-wrap';
+  wrap.hidden = true;
+  wrap.innerHTML = `
+    <table class="details-table">
+      <thead>
+        <tr>
+          <th aria-sort="none"><button type="button" data-sort="name">Name</button></th>
+          <th aria-sort="descending"><button type="button" data-sort="date">Date</button></th>
+          <th aria-sort="none"><button type="button" data-sort="type">Type</button></th>
+          <th><span>Technologies</span></th>
+          <th><span>Links</span></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>`;
+  projectGrid.after(wrap);
+  const tbody = wrap.querySelector('tbody');
+
+  // Build one table row from each project card, so there's only one
+  // place (the cards in index.html) to edit when adding a project.
+  projectCards.forEach((card) => {
+    const name = card.querySelector('h3').textContent.trim();
+    const [date = '', type = ''] = card.querySelector('.meta').textContent.split('·').map((part) => part.trim());
+    const tech = [...card.querySelectorAll('.tag-list li')].map((li) => li.textContent.trim()).join(', ');
+    const theme = [...card.querySelector('.project-thumb').classList].find((c) => c.startsWith('thumb-'));
+    const svg = card.querySelector('.app-icon svg').cloneNode(true);
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><span class="details-name"><span class="start-icon mini ${theme}" aria-hidden="true"></span><span></span></span></td>
+      <td class="muted"></td>
+      <td class="muted"></td>
+      <td class="muted"></td>
+      <td><span class="details-links"></span></td>`;
+    row.querySelector('.start-icon').appendChild(svg);
+    row.querySelector('.details-name span:last-child').textContent = name;
+    row.cells[1].textContent = date;
+    row.cells[2].textContent = type;
+    row.cells[3].textContent = tech;
+    card.querySelectorAll('.project-links a').forEach((link) => {
+      const a = document.createElement('a');
+      a.href = link.href;
+      a.textContent = link.textContent;
+      row.querySelector('.details-links').appendChild(a);
+    });
+
+    // "Dec 2024" -> a sortable number; a bare year counts as January
+    const parsed = Date.parse(`1 ${date}`) || Date.parse(`1 Jan ${date}`) || 0;
+    row.sortKeys = { name: name.toLowerCase(), date: parsed, type: type.toLowerCase() };
+    card.detailsRow = row;
+    row.hidden = card.classList.contains('hidden');
+    tbody.appendChild(row);
+  });
+
+  function sortRows(key, direction) {
+    const rows = [...tbody.rows].sort((a, b) => {
+      const x = a.sortKeys[key];
+      const y = b.sortKeys[key];
+      return (x > y ? 1 : x < y ? -1 : 0) * (direction === 'ascending' ? 1 : -1);
+    });
+    rows.forEach((row) => tbody.appendChild(row));
+    wrap.querySelectorAll('th[aria-sort]').forEach((th) => {
+      th.setAttribute('aria-sort', th.querySelector('button').dataset.sort === key ? direction : 'none');
+    });
+  }
+
+  sortRows('date', 'descending');
+
+  wrap.querySelectorAll('th button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const th = button.closest('th');
+      const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      sortRows(button.dataset.sort, direction);
+    });
+  });
+
+  function setView(view) {
+    projectGrid.hidden = view === 'details';
+    wrap.hidden = view !== 'details';
+    viewButtons.forEach((button) => {
+      const active = button.dataset.view === view;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active);
+    });
+    try {
+      localStorage.setItem('fa-view', view);
+    } catch {
+      // Fine: the choice just isn't remembered.
+    }
+  }
+
+  viewButtons.forEach((button) => {
+    button.addEventListener('click', () => setView(button.dataset.view));
+  });
+
+  try {
+    if (localStorage.getItem('fa-view') === 'details') setView('details');
+  } catch {
+    // Default view it is.
+  }
+}
+
+// ---------- 16. Balloon tips from the system tray ----------
+const TIPS = [
+  { title: 'Welcome to FA OS', text: 'Click the glowing orb in the top-left corner to open the Start menu.' },
+  { title: 'Windows stay put', text: 'Minimize, maximize or close any window. Hidden windows wait for you on the taskbar.' },
+  { title: 'Something fishy…', text: 'Click a fish to send it darting away, and keep an eye on the aquarium.' },
+  { title: 'Feeling idle?', text: 'Leave the page alone for a couple of minutes and see what happens.' },
+];
+
+function showBalloon(tip) {
+  const balloon = document.createElement('div');
+  balloon.className = 'balloon';
+  balloon.setAttribute('role', 'status');
+  balloon.innerHTML = `
+    <p class="balloon-title"><span class="balloon-icon" aria-hidden="true">i</span><span></span></p>
+    <p></p>
+    <button type="button" class="balloon-close" aria-label="Close tip">×</button>`;
+  balloon.querySelector('.balloon-title span:last-child').textContent = tip.title;
+  balloon.querySelector('p:not(.balloon-title)').textContent = tip.text;
+  document.body.appendChild(balloon);
+
+  // Point at the tray clock if it's showing, otherwise at the orb
+  const tray = document.querySelector('.top-tray');
+  const trayVisible = tray && tray.offsetParent !== null;
+  const anchor = trayVisible ? tray : startOrb;
+  if (anchor) {
+    const box = anchor.getBoundingClientRect();
+    balloon.style.top = `${box.bottom + 14}px`;
+    if (trayVisible) {
+      balloon.style.right = `${Math.max(16, window.innerWidth - box.right - 4)}px`;
+    } else {
+      balloon.classList.add('tail-left');
+      balloon.style.left = `${Math.max(16, box.left - 8)}px`;
+    }
+  } else {
+    balloon.classList.add('no-tail');
+    balloon.style.top = '90px';
+    balloon.style.right = '16px';
+  }
+
+  playSound('notify');
+
+  const dismiss = () => {
+    balloon.classList.add('leaving');
+    setTimeout(() => balloon.remove(), 300);
+  };
+  balloon.querySelector('.balloon-close').addEventListener('click', dismiss);
+  setTimeout(dismiss, 12000);
+}
+
+// One new tip per page view, until they've all been seen this visit
+(function scheduleTip() {
+  let next = 0;
+  try {
+    next = Number(sessionStorage.getItem('fa-tip') || 0);
+  } catch {
+    return;
+  }
+  if (next >= TIPS.length) return;
+  const delay = document.documentElement.classList.contains('welcoming') ? 6500 : 4500;
+  setTimeout(() => {
+    if (document.hidden) return;
+    showBalloon(TIPS[next]);
+    try {
+      sessionStorage.setItem('fa-tip', next + 1);
+    } catch {
+      // Ignore.
+    }
+  }, delay);
+})();
+
+// ---------- 17. Bubbles screensaver ----------
+// After two minutes without any input, big bubbles drift and bounce
+// around the screen. Any movement, click, key or scroll ends it.
+const IDLE_MS = 120000;
+let idleTimer = null;
+let saver = null;
+
+function resetIdle() {
+  if (saver) stopSaver();
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(startSaver, IDLE_MS);
+}
+
+function startSaver() {
+  if (saver || document.hidden || document.querySelector('.shutdown, .welcome-screen')) {
+    resetIdle();
+    return;
+  }
+  closeStartMenu();
+
+  const layer = document.createElement('div');
+  layer.className = 'screensaver';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const bubbles = [];
+  const count = Math.round(Math.min(14, Math.max(6, (W * H) / 90000)));
+
+  for (let i = 0; i < count; i++) {
+    const r = randomBetween(30, 85);
+    const angle = randomBetween(0, Math.PI * 2);
+    const speed = randomBetween(45, 110);
+    const el = document.createElement('span');
+    const inner = document.createElement('span');
+    el.className = 'ss-bubble';
+    inner.className = 'bubble-inner';
+    el.style.width = `${r * 2}px`;
+    el.style.height = `${r * 2}px`;
+    const props = {
+      '--hx': `${randomBetween(22, 40)}%`,
+      '--hy': `${randomBetween(16, 34)}%`,
+      '--rim': `${randomBetween(4, 10)}%`,
+      '--film': randomBetween(0.45, 0.8),
+      '--film-angle': `${randomBetween(0, 360)}deg`,
+      '--hue': `${randomBetween(-60, 60)}deg`,
+      '--swirl-time': `${randomBetween(6, 14)}s`,
+      '--sway-time': `${randomBetween(3, 6)}s`,
+      '--drift': '0px',
+      '--wobble-time': `${randomBetween(1.6, 3)}s`,
+      '--sx': randomBetween(1.02, 1.06),
+      '--sy': randomBetween(0.94, 0.98),
+    };
+    Object.entries(props).forEach(([key, value]) => inner.style.setProperty(key, value));
+    el.appendChild(inner);
+    layer.appendChild(el);
+    bubbles.push({
+      el, r, m: r * r,
+      x: randomBetween(r, W - r),
+      y: randomBetween(r, H - r),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+    });
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    bubbles.forEach((b) => {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      // Bounce off the edges of the screen
+      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
+      if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+      if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
+      if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); }
+    });
+
+    // Bubbles bump into each other (bigger bubbles are heavier)
+    for (let i = 0; i < bubbles.length; i++) {
+      for (let j = i + 1; j < bubbles.length; j++) {
+        const a = bubbles[i];
+        const b = bubbles[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const overlap = a.r + b.r - dist;
+        if (overlap > 0) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          // Push them apart
+          a.x -= nx * overlap * (b.m / (a.m + b.m));
+          a.y -= ny * overlap * (b.m / (a.m + b.m));
+          b.x += nx * overlap * (a.m / (a.m + b.m));
+          b.y += ny * overlap * (a.m / (a.m + b.m));
+          // Exchange momentum along the line between their centres
+          const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (closing > 0) {
+            const impulse = (2 * closing) / (a.m + b.m);
+            a.vx -= impulse * b.m * nx;
+            a.vy -= impulse * b.m * ny;
+            b.vx += impulse * a.m * nx;
+            b.vy += impulse * a.m * ny;
+          }
+        }
+      }
+    }
+
+    bubbles.forEach((b) => {
+      b.el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`;
+    });
+    saver.raf = requestAnimationFrame(frame);
+  }
+
+  saver = { layer, raf: requestAnimationFrame(frame) };
+}
+
+function stopSaver() {
+  const { layer, raf } = saver;
+  saver = null;
+  cancelAnimationFrame(raf);
+  layer.classList.add('leaving');
+  setTimeout(() => layer.remove(), 300);
+}
+
+if (!reduceMotion) {
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach((type) => {
+    window.addEventListener(type, resetIdle, { passive: true });
+  });
+  resetIdle();
+}
+
+// ---------- 18. Welcome screen (first page of each visit) ----------
+(function showWelcome() {
+  const root = document.documentElement;
+  if (!root.classList.contains('welcoming')) return;
+  try {
+    sessionStorage.setItem('fa-welcomed', '1');
+  } catch {
+    // Without storage it would show every time, so skip it entirely.
+    root.classList.remove('welcoming');
+    return;
+  }
+
+  const screen = document.createElement('div');
+  screen.className = 'welcome-screen';
+  screen.setAttribute('role', 'status');
+  screen.innerHTML = `
+    <div class="welcome-center">
+      <div class="welcome-tile" aria-hidden="true"><span>EB</span></div>
+      <p class="welcome-name">Esther Bilenkin</p>
+      <p class="welcome-status"><span class="spinner" aria-hidden="true"></span>Welcome</p>
+    </div>`;
+  document.body.appendChild(screen);
+  root.classList.remove('welcoming');
+  playSound('chime');
+
+  const finish = () => {
+    if (screen.classList.contains('leaving')) return;
+    screen.classList.add('leaving');
+    setTimeout(() => screen.remove(), 500);
+  };
+  screen.addEventListener('click', finish);
+  document.addEventListener('keydown', finish, { once: true });
+  setTimeout(finish, reduceMotion ? 700 : 1700);
+})();

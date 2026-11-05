@@ -7,6 +7,8 @@
   <title>Esther Bilenkin | Portfolio</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Cover the page until the welcome screen is ready (first visit only) -->
+  <script>try{if(!sessionStorage.getItem("fa-welcomed"))document.documentElement.classList.add("welcoming")}catch(e){}</script>
 </head>
 <body>
   <!-- Background bubbles get added here by JavaScript -->
@@ -130,12 +132,18 @@
       </div>
 
       <div class="window-body">
-        <div class="commandbar" role="group" aria-label="Filter projects">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="mobile">Mobile apps</button>
-          <button class="filter-btn" data-filter="ai">Data &amp; AI</button>
-          <button class="filter-btn" data-filter="systems">Systems</button>
-          <button class="filter-btn" data-filter="web">Web</button>
+        <div class="commandbar">
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="mobile">Mobile apps</button>
+            <button class="filter-btn" data-filter="ai">Data &amp; AI</button>
+            <button class="filter-btn" data-filter="systems">Systems</button>
+            <button class="filter-btn" data-filter="web">Web</button>
+          </div>
+          <div class="view-toggle" role="group" aria-label="View">
+            <button class="view-btn active" data-view="icons" aria-pressed="true">Large icons</button>
+            <button class="view-btn" data-view="details" aria-pressed="false">Details</button>
+          </div>
         </div>
 
         <!--
@@ -191,6 +199,7 @@
               <ul class="tag-list small"><li>JavaScript</li><li>React Native</li><li>Selenium</li><li>TF-IDF</li></ul>
               <div class="project-links">
                 <a href="https://github.com/KingIradescense/HolidayShopping" class="btn btn-small btn-aqua">GitHub</a>
+                <a href="https://github.com/KingIradescense/HolidayShopping/blob/HEAD/GiftWise%20Presentation.pdf" class="btn btn-small btn-green">Presentation</a>
               </div>
             </div>
           </article>
