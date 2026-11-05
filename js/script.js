@@ -26,21 +26,98 @@ document.querySelectorAll('.nav-links a').forEach((link) => {
   });
 });
 
-// ---------- 3. Minimize buttons on the windows ----------
-document.querySelectorAll('.cap-min').forEach((button) => {
+// ---------- 3. Window buttons: minimize, maximize, close ----------
+// Minimized and closed windows get a button on the top taskbar,
+// just like a real desktop, so they can always be brought back.
+const topTaskbar = document.querySelector('.site-header .taskbar');
+let taskButtons = null;
+
+if (topTaskbar) {
+  taskButtons = document.createElement('div');
+  taskButtons.className = 'task-buttons';
+  taskButtons.setAttribute('role', 'group');
+  taskButtons.setAttribute('aria-label', 'Minimized windows');
+  topTaskbar.querySelector('.brand').after(taskButtons);
+}
+
+function windowTitle(win) {
+  return win.querySelector('.window-title').textContent.trim();
+}
+
+function hideWindow(win, how) {
+  if (win.classList.contains('maximized')) toggleMaximize(win);
+
+  const frames = how === 'close'
+    ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.92)' }]
+    : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-70px) scale(0.45)' }];
+
+  const finish = () => {
+    win.hidden = true;
+    addTaskButton(win);
+  };
+
+  if (reduceMotion) finish();
+  else win.animate(frames, { duration: 220, easing: 'ease-in' }).finished.then(finish);
+}
+
+function addTaskButton(win) {
+  if (!taskButtons) return;
+  const title = windowTitle(win);
+  const button = document.createElement('button');
+  const label = document.createElement('span');
+  const icon = win.querySelector('.title-icon');
+
+  button.type = 'button';
+  button.className = 'task-btn';
+  button.title = `Restore ${title}`;
+  button.setAttribute('aria-label', `Restore ${title}`);
+  if (icon) button.appendChild(icon.cloneNode());
+  label.className = 'label';
+  label.textContent = title;
+  button.appendChild(label);
+
   button.addEventListener('click', () => {
-    const win = button.closest('.window');
-    const minimized = win.classList.toggle('minimized');
-    button.setAttribute('aria-expanded', !minimized);
-    button.setAttribute('aria-label', button.getAttribute('aria-label')
-      .replace(minimized ? 'Minimize' : 'Restore', minimized ? 'Restore' : 'Minimize'));
+    button.remove();
+    restoreWindow(win);
+  });
+
+  taskButtons.appendChild(button);
+  button.focus({ preventScroll: true });
+}
+
+function restoreWindow(win) {
+  win.hidden = false;
+  win.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  if (!reduceMotion) {
+    win.animate(
+      [{ opacity: 0, transform: 'translateY(-70px) scale(0.45)' }, { opacity: 1, transform: 'none' }],
+      { duration: 260, easing: 'ease-out' }
+    );
+  }
+  win.querySelector('.cap-min')?.focus({ preventScroll: true });
+}
+
+function toggleMaximize(win) {
+  const isMax = win.classList.toggle('maximized');
+  document.body.classList.toggle('has-max', isMax);
+  win.querySelector('.cap-max')?.setAttribute('aria-label', `${isMax ? 'Restore' : 'Maximize'} ${windowTitle(win)}`);
+}
+
+document.querySelectorAll('.window').forEach((win) => {
+  win.querySelector('.cap-min')?.addEventListener('click', () => hideWindow(win, 'minimize'));
+  win.querySelector('.cap-close')?.addEventListener('click', () => hideWindow(win, 'close'));
+  win.querySelector('.cap-max')?.addEventListener('click', () => toggleMaximize(win));
+
+  // Double-clicking a title bar maximizes, like on a real desktop
+  win.querySelector('.titlebar')?.addEventListener('dblclick', (event) => {
+    if (!event.target.closest('.caption-buttons')) toggleMaximize(win);
   });
 });
 
 // ---------- 4. Bubbles and fish drifting across the sky ----------
 const bubbleLayer = document.querySelector('.bubbles');
 const MAX_BUBBLES = 18;
-const MAX_FISH = 2;
+const MAX_FISH = 5;
 
 function randomBetween(min, max) {
   return Math.random() * (max - min) + min;
@@ -124,29 +201,56 @@ function popBubble(bubble, size) {
 // Real photos of a paradise fish and a dwarf gourami (see credits.html)
 const FISH_IMAGES = ['images/fish-paradise.webp', 'images/fish-gourami.webp'];
 
-function makeFish() {
-  if (document.hidden || bubbleLayer.querySelectorAll('.fish').length >= MAX_FISH) return;
+// Fish that escape the aquarium swim in front of the windows
+let frontLayer = null;
+
+function getFrontLayer() {
+  if (!frontLayer) {
+    frontLayer = document.createElement('div');
+    frontLayer.className = 'fish-front';
+    frontLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(frontLayer);
+  }
+  return frontLayer;
+}
+
+function fishCount() {
+  return document.querySelectorAll('.fish').length;
+}
+
+// Options (all optional):
+//   depth      0 = far away, 1 = close up
+//   right      true to swim left-to-right
+//   top        CSS value for the vertical position
+//   startX     where to start, in px (otherwise just off-screen)
+//   startWidth start small and grow (used for fish leaving the tank)
+//   src, hue   which photo and colour shift to use
+//   layer      which layer to add the fish to
+function makeFish(options = {}) {
+  if (document.hidden || fishCount() >= MAX_FISH) return;
 
   const fish = document.createElement('div');
   const img = document.createElement('img');
-  const depth = Math.random(); // 0 = far away, 1 = close up
+  const depth = options.depth ?? Math.random();
   const width = 70 + depth * 170;
-  const goingRight = Math.random() < 0.5;
-  const swimTime = 42 - depth * 18;
+  const goingRight = options.right ?? Math.random() < 0.5;
+  const from = options.startX ?? (goingRight ? -width - 40 : window.innerWidth + 40);
+  const to = goingRight ? window.innerWidth + 40 : -width - 40;
+  // Keep the same speed however far the fish has to travel
+  const fullCrossing = 42 - depth * 18;
+  const swimTime = fullCrossing * Math.abs(to - from) / (window.innerWidth + width + 80);
 
-  img.src = pick(FISH_IMAGES);
+  img.src = options.src || pick(FISH_IMAGES);
   img.alt = '';
   fish.className = goingRight ? 'fish right' : 'fish';
   fish.appendChild(img);
 
-  const from = goingRight ? -width - 40 : window.innerWidth + 40;
-  const to = goingRight ? window.innerWidth + 40 : -width - 40;
   const props = {
-    '--w': `${width}px`,
-    '--top': `${randomBetween(10, 65)}%`,
+    '--w': `${options.startWidth || width}px`,
+    '--top': options.top || `${randomBetween(10, 65)}%`,
     '--alpha': 0.55 + depth * 0.45,
     '--blur': `${(1 - depth) * 2.2}px`,
-    '--hue': `${randomBetween(-14, 14)}deg`,
+    '--hue': options.hue || `${randomBetween(-14, 14)}deg`,
     '--swim-time': `${swimTime}s`,
     '--bob-time': `${randomBetween(2, 4)}s`,
     '--bob': `${randomBetween(5, 14)}px`,
@@ -159,7 +263,7 @@ function makeFish() {
   const breathe = setInterval(() => {
     const box = fish.getBoundingClientRect();
     if (box.right < 0 || box.left > window.innerWidth) return;
-    const mouthX = goingRight ? box.right - width * 0.04 : box.left + width * 0.04;
+    const mouthX = goingRight ? box.right - box.width * 0.04 : box.left + box.width * 0.04;
     makeBubble({ x: mouthX, y: box.top + box.height * 0.4, size: randomBetween(5, 14) });
   }, randomBetween(1200, 2600));
 
@@ -192,7 +296,30 @@ function makeFish() {
     fish.addEventListener('transitionend', removeFish, { once: true });
   });
 
-  bubbleLayer.appendChild(fish);
+  (options.layer || bubbleLayer).appendChild(fish);
+
+  // Fish leaving the tank "swim towards you", growing to full size
+  if (options.startWidth) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fish.style.setProperty('--w', `${width}px`);
+    }));
+  }
+}
+
+// A small school of distant fish swimming together
+function makeSchool() {
+  const right = Math.random() < 0.5;
+  const src = pick(FISH_IMAGES);
+  const top = randomBetween(15, 55);
+  const count = Math.round(randomBetween(2, 4));
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => makeFish({
+      depth: randomBetween(0.05, 0.3),
+      right,
+      src,
+      top: `${top + randomBetween(-6, 6)}%`,
+    }), i * randomBetween(350, 900));
+  }
 }
 
 if (bubbleLayer && !reduceMotion) {
@@ -211,10 +338,118 @@ if (bubbleLayer && !reduceMotion) {
   setTimeout(makeFish, 2500);
   (function scheduleFish() {
     setTimeout(() => {
-      makeFish();
+      if (Math.random() < 0.3) makeSchool();
+      else makeFish();
       scheduleFish();
-    }, randomBetween(9000, 17000));
+    }, randomBetween(6000, 12000));
   })();
+}
+
+// ---------- 4b. The aquarium gadget (home page) ----------
+const tank = document.querySelector('.tank');
+
+function tankBubble() {
+  const bubble = document.createElement('span');
+  bubble.className = 'tank-bubble';
+  bubble.style.left = `${randomBetween(5, 95)}%`;
+  bubble.style.setProperty('--s', `${randomBetween(3, 8)}px`);
+  bubble.style.setProperty('--t', `${randomBetween(2.2, 4.2)}s`);
+  bubble.style.setProperty('--wiggle', `${randomBetween(-10, 10)}px`);
+  bubble.addEventListener('animationend', () => bubble.remove());
+  tank.appendChild(bubble);
+}
+
+function addTankFish(enterFromSide = false) {
+  const el = document.createElement('div');
+  const img = document.createElement('img');
+  const src = pick(FISH_IMAGES);
+  const hue = `${randomBetween(-14, 14)}deg`;
+  const w = randomBetween(40, 64);
+  let right = Math.random() < 0.5;
+  let x = enterFromSide ? (right ? -w : tank.clientWidth) : randomBetween(0, tank.clientWidth - w);
+  let y = randomBetween(0.12, 0.55) * tank.clientHeight;
+
+  img.src = src;
+  img.alt = '';
+  el.className = 'tank-fish';
+  el.style.setProperty('--w', `${w}px`);
+  el.style.setProperty('--hue', hue);
+  el.style.setProperty('--bob-time', `${randomBetween(1.8, 3)}s`);
+  el.style.transform = `translate(${x}px, ${y}px)`;
+  el.appendChild(img);
+  tank.appendChild(el);
+
+  function lap() {
+    const W = tank.clientWidth;
+    const H = tank.clientHeight;
+    // The tank is hidden (its window was minimized); check again later
+    if (W === 0) {
+      setTimeout(lap, 1000);
+      return;
+    }
+
+    // Now and then a fish heading right slips out through the glass
+    const escape = right && !document.hidden && fishCount() < MAX_FISH && Math.random() < 0.25;
+    let targetX;
+    if (escape) targetX = W + 4;
+    else if (right) targetX = W - w - randomBetween(4, W * 0.35);
+    else targetX = randomBetween(4, W * 0.35);
+
+    // Already past that point? Turn around instead
+    if (!escape && (right ? targetX < x + 10 : targetX > x - 10)) {
+      right = !right;
+      lap();
+      return;
+    }
+
+    const targetY = randomBetween(0.1, 0.55) * H;
+    const duration = Math.max(1500, (Math.abs(targetX - x) / randomBetween(18, 32)) * 1000);
+    el.classList.toggle('right', right);
+
+    const swim = el.animate(
+      [{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${targetX}px, ${targetY}px)` }],
+      { duration, easing: escape ? 'ease-in' : 'ease-in-out', fill: 'forwards' }
+    );
+
+    swim.finished.then(() => {
+      x = targetX;
+      y = targetY;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      swim.cancel();
+
+      if (escape) {
+        const box = tank.getBoundingClientRect();
+        makeFish({
+          src,
+          hue,
+          right: true,
+          depth: 0.85,
+          startX: box.right - w * 0.6,
+          top: `${box.top + y}px`,
+          startWidth: w,
+          layer: getFrontLayer(),
+        });
+        el.remove();
+        // A new fish wanders in a little later
+        setTimeout(() => addTankFish(true), randomBetween(5000, 9000));
+        return;
+      }
+
+      right = !right;
+      setTimeout(lap, randomBetween(200, 1400));
+    }).catch(() => {});
+  }
+
+  lap();
+}
+
+if (tank && !reduceMotion) {
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => addTankFish(), i * 900);
+  }
+  setInterval(() => {
+    if (!document.hidden && tank.clientWidth > 0) tankBubble();
+  }, 650);
 }
 
 // ---------- 5. Explorer: filter + search projects (home page) ----------
@@ -368,3 +603,241 @@ if (clock) {
   updateClock();
   setInterval(updateClock, 1000);
 }
+
+// ---------- 9. Start menu ----------
+const START_PROGRAMS = [
+  {
+    name: 'Gramalytics',
+    desc: 'Hashtag trends with OpenAI',
+    href: 'https://farzanaalam22-gramalytics-streamlit-app-emkr0r.streamlit.app',
+    theme: 'thumb-gramalytics',
+    svg: '<path d="M9.5 3 7.5 21M16.5 3l-2 18M4 8.5h17M3 15.5h17"/>',
+  },
+  {
+    name: 'CareCircle',
+    desc: 'Parental monitoring app',
+    href: 'https://github.com/Afrid-Choudhury/CareCircle',
+    theme: 'thumb-carecircle',
+    svg: '<path d="M12 20s-7.5-4.6-8.8-9.2C2.3 7.6 4.4 5 7.3 5c2 0 3.6 1.2 4.7 2.9C13.1 6.2 14.7 5 16.7 5c2.9 0 5 2.6 4.1 5.8C19.5 15.4 12 20 12 20z"/>',
+  },
+  {
+    name: 'GiftWise',
+    desc: 'Holiday gift recommender',
+    href: 'https://github.com/KingIradescense/HolidayShopping',
+    theme: 'thumb-giftwise',
+    svg: '<rect x="3.5" y="9" width="17" height="4" rx="1"/><rect x="5" y="13" width="14" height="8" rx="1"/><path d="M12 9v12M12 9C10.5 5.5 6.5 5 6.8 7.6 7 9 10 9 12 9zm0 0c1.5-3.5 5.5-4 5.2-1.4C17 9 14 9 12 9z"/>',
+  },
+  {
+    name: 'CPU Scheduler',
+    desc: 'Round Robin simulation in Java',
+    href: 'https://github.com/KingIradescense/CPU-Round-Robin-Priority-First-Scheduling',
+    theme: 'thumb-scheduler',
+    svg: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  },
+];
+
+const START_PLACES = [
+  ['Home', 'index.html'],
+  ['Résumé', 'resume.html'],
+  ['Contact', 'contact.html'],
+  null, // separator
+  ['GitHub', 'https://github.com/KingIradescense'],
+  ['LinkedIn', 'https://www.linkedin.com/in/esther-bilenkin'],
+  ['Credits', 'credits.html'],
+];
+
+const startOrb = document.querySelector('.start-orb');
+let startMenu = null;
+
+function buildStartMenu() {
+  const programs = START_PROGRAMS.map((p) => `
+      <a href="${p.href}">
+        <span class="start-icon ${p.theme}" aria-hidden="true"><svg viewBox="0 0 24 24">${p.svg}</svg></span>
+        <span><strong>${p.name}</strong><small>${p.desc}</small></span>
+      </a>`).join('');
+
+  const places = START_PLACES.map((place) => (place
+    ? `<a href="${place[1]}">${place[0]}</a>`
+    : '<div class="start-sep" role="separator"></div>')).join('');
+
+  const menu = document.createElement('div');
+  menu.className = 'start-menu';
+  menu.id = 'start-menu';
+  menu.setAttribute('role', 'dialog');
+  menu.setAttribute('aria-label', 'Start menu');
+  menu.hidden = true;
+  menu.innerHTML = `
+    <div class="start-programs">
+      <p class="start-section-label">Projects</p>
+      ${programs}
+      <a class="start-all" href="index.html#projects">
+        <span class="start-icon thumb-portfolio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></span>
+        <span><strong>All projects</strong><small>Open the Projects folder</small></span>
+      </a>
+      <p class="start-empty" hidden>Nothing matches your search.</p>
+    </div>
+    <div class="start-places">
+      <div class="user-tile" aria-hidden="true"><span>EB</span></div>
+      <p class="start-user-name">Esther Bilenkin</p>
+      ${places}
+    </div>
+    <label class="start-search">
+      <span class="sr-only">Search the Start menu</span>
+      <input type="search" placeholder="Search programs and files">
+    </label>
+    <div class="start-power">
+      <button type="button" class="shutdown-btn">Shut down</button>
+    </div>`;
+  document.body.appendChild(menu);
+
+  // Typing filters the menu; Enter opens the first match
+  const search = menu.querySelector('.start-search input');
+  const links = menu.querySelectorAll('.start-programs a, .start-places a');
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+    links.forEach((link) => {
+      const match = link.textContent.toLowerCase().includes(query);
+      link.hidden = !match;
+      if (match) shown++;
+    });
+    menu.querySelectorAll('.start-sep').forEach((sep) => { sep.hidden = query !== ''; });
+    menu.querySelector('.start-empty').hidden = shown > 0;
+  });
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      const first = [...links].find((link) => !link.hidden);
+      if (first) first.click();
+    }
+  });
+
+  menu.querySelector('.shutdown-btn').addEventListener('click', () => {
+    closeStartMenu();
+    shutDown();
+  });
+
+  return menu;
+}
+
+function positionStartMenu() {
+  if (!startMenu || startMenu.hidden) return;
+  const orbBox = startOrb.getBoundingClientRect();
+  const maxLeft = window.innerWidth - startMenu.offsetWidth - 16;
+  startMenu.style.top = `${orbBox.bottom + 12}px`;
+  startMenu.style.left = `${Math.max(16, Math.min(orbBox.left, maxLeft))}px`;
+}
+
+function openStartMenu() {
+  if (!startMenu) startMenu = buildStartMenu();
+  startMenu.hidden = false;
+  positionStartMenu();
+  startOrb.setAttribute('aria-expanded', 'true');
+
+  const search = startMenu.querySelector('.start-search input');
+  search.value = '';
+  search.dispatchEvent(new Event('input'));
+  // On phones, focusing the search box would pop up the keyboard
+  // over the menu, so focus the first item there instead.
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    startMenu.querySelector('a').focus({ preventScroll: true });
+  } else {
+    search.focus();
+  }
+}
+
+function closeStartMenu() {
+  if (!startMenu || startMenu.hidden) return;
+  startMenu.hidden = true;
+  startOrb.setAttribute('aria-expanded', 'false');
+}
+
+if (startOrb) {
+  startOrb.setAttribute('aria-haspopup', 'dialog');
+  startOrb.setAttribute('aria-expanded', 'false');
+  startOrb.setAttribute('aria-controls', 'start-menu');
+  startOrb.setAttribute('aria-label', 'Start menu');
+
+  startOrb.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (startMenu && !startMenu.hidden) closeStartMenu();
+    else openStartMenu();
+  });
+
+  // Clicking anywhere else closes the menu
+  document.addEventListener('click', (event) => {
+    if (startMenu && !startMenu.hidden
+      && !startMenu.contains(event.target) && !startOrb.contains(event.target)) {
+      closeStartMenu();
+    }
+  });
+  window.addEventListener('resize', positionStartMenu);
+}
+
+// ---------- 10. Shut down (just for fun) ----------
+function shutDown() {
+  const screen = document.createElement('div');
+  screen.className = 'shutdown';
+  screen.setAttribute('role', 'dialog');
+  screen.setAttribute('aria-modal', 'true');
+  screen.setAttribute('aria-label', 'Shut down');
+  screen.tabIndex = -1;
+  screen.innerHTML = '<p class="status"><span class="spinner" aria-hidden="true"></span><span>Shutting down…</span></p>';
+  document.body.appendChild(screen);
+  screen.focus();
+
+  setTimeout(() => {
+    screen.classList.add('off');
+    screen.innerHTML = '<p class="status"><span>It’s now safe to close this tab.</span><small>Click or press any key to start up again.</small></p>';
+
+    const startUp = () => {
+      screen.remove();
+      startOrb?.focus();
+    };
+    screen.addEventListener('click', startUp, { once: true });
+    screen.addEventListener('keydown', startUp, { once: true });
+  }, 2200);
+}
+
+// ---------- 11. Aero Peek: see the desktop through the windows ----------
+let peekLocked = false;
+
+if (topTaskbar) {
+  const peek = document.createElement('button');
+  let peekTimer;
+  peek.type = 'button';
+  peek.className = 'peek-strip';
+  peek.title = 'Show desktop';
+  peek.setAttribute('aria-label', 'Show desktop');
+  peek.setAttribute('aria-pressed', 'false');
+  topTaskbar.appendChild(peek);
+
+  peek.addEventListener('mouseenter', () => {
+    peekTimer = setTimeout(() => document.body.classList.add('peek'), 350);
+  });
+  peek.addEventListener('mouseleave', () => {
+    clearTimeout(peekTimer);
+    if (!peekLocked) document.body.classList.remove('peek');
+  });
+  peek.addEventListener('click', () => setPeekLocked(!peekLocked));
+}
+
+function setPeekLocked(locked) {
+  peekLocked = locked;
+  document.body.classList.toggle('peek', locked);
+  document.body.classList.toggle('peek-locked', locked);
+  document.querySelector('.peek-strip')?.setAttribute('aria-pressed', locked);
+}
+
+// ---------- 12. Escape key closes whatever is "on top" ----------
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  const maximized = document.querySelector('.window.maximized');
+  if (startMenu && !startMenu.hidden) {
+    closeStartMenu();
+    startOrb.focus();
+  } else if (maximized) {
+    toggleMaximize(maximized);
+  } else if (peekLocked) {
+    setPeekLocked(false);
+  }
+});
