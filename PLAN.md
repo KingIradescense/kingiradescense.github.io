@@ -1,4 +1,4 @@
-# Portfolio Website — Project Plan
+# Portfolio Website: Project Plan
 
 ## Goal
 A personal portfolio to showcase projects built during Codecademy courses,
