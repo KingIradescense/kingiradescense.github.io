@@ -1468,8 +1468,10 @@ main > * {
   display: none !important;
 }
 
+/* --header-h is the top taskbar's current height, kept up to date by
+   script.js; it grows on phones when minimized windows add a row. */
 .window {
-  scroll-margin-top: 90px;
+  scroll-margin-top: calc(var(--header-h, 60px) + 30px);
 }
 
 /* ---------- Maximized windows ---------- */
@@ -1483,7 +1485,7 @@ body.has-max main {
 
 .window.maximized {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 84px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-h, 60px) + 24px);
   left: 16px;
   right: 16px;
   bottom: 16px;
@@ -1512,7 +1514,15 @@ body.has-max main {
   display: flex;
   gap: 4px;
   min-width: 0;
-  overflow: hidden;
+  /* When the buttons can't shrink any further, swipe sideways for more
+     instead of cutting them off */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.task-buttons::-webkit-scrollbar {
+  display: none;
 }
 
 .task-btn {
@@ -2110,7 +2120,7 @@ body.peek .page-heading {
   }
 
   .window.maximized {
-    top: calc(env(safe-area-inset-top, 0px) + 74px);
+    top: calc(env(safe-area-inset-top, 0px) + var(--header-h, 60px) + 14px);
     left: 8px;
     right: 8px;
     bottom: 8px;

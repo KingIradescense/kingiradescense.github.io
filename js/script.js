@@ -46,6 +46,21 @@ if (topTaskbar) {
   topTaskbar.querySelector('.brand').after(taskButtons);
 }
 
+// The top taskbar changes height (on phones the minimized-window buttons
+// get a row of their own), so keep its current height in a CSS variable.
+// Maximized windows and scroll positions use it to stay clear of the bar.
+// It's also updated directly whenever a taskbar button comes or goes, so
+// the value is already right in the same frame a window moves.
+const siteHeader = document.querySelector('.site-header');
+
+function updateHeaderHeight() {
+  if (!siteHeader) return;
+  document.documentElement.style.setProperty('--header-h', `${siteHeader.offsetHeight}px`);
+}
+
+updateHeaderHeight();
+if (siteHeader && 'ResizeObserver' in window) new ResizeObserver(updateHeaderHeight).observe(siteHeader);
+
 function windowTitle(win) {
   return win.querySelector('.window-title').textContent.trim();
 }
@@ -114,11 +129,15 @@ function addTaskButton(win, focus = true) {
 
   button.addEventListener('click', () => {
     button.remove();
+    updateHeaderHeight();
     saveHidden(loadHidden().filter((t) => t !== title));
     restoreWindow(win);
   });
 
   taskButtons.appendChild(button);
+  // The newest button goes on the end; make sure it's in view
+  taskButtons.scrollLeft = taskButtons.scrollWidth;
+  updateHeaderHeight();
   if (focus) button.focus({ preventScroll: true });
 }
 
@@ -135,6 +154,7 @@ function restoreWindow(win) {
 }
 
 function toggleMaximize(win) {
+  updateHeaderHeight();
   const isMax = win.classList.toggle('maximized');
   document.body.classList.toggle('has-max', isMax);
   win.querySelector('.cap-max')?.setAttribute('aria-label', `${isMax ? 'Restore' : 'Maximize'} ${windowTitle(win)}`);
